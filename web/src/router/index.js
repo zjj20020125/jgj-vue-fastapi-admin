@@ -38,8 +38,8 @@ export async function addDynamicRoutes() {
   // 有token的情况
   const userStore = useUserStore()
   const permissionStore = usePermissionStore()
-  !userStore.userId && (await userStore.getUserInfo())
   try {
+    !userStore.userId && (await userStore.getUserInfo())
     const accessRoutes = await permissionStore.generateRoutes()
     await permissionStore.getAccessApis()
     accessRoutes.forEach((route) => {
@@ -48,9 +48,10 @@ export async function addDynamicRoutes() {
     router.hasRoute(EMPTY_ROUTE.name) && router.removeRoute(EMPTY_ROUTE.name)
     router.addRoute(NOT_FOUND_ROUTE)
   } catch (error) {
-    console.error('error', error)
+    console.error('动态路由加载失败', error)
     const userStore = useUserStore()
     await userStore.logout()
+    throw error // 抛出错误，让调用方处理
   }
 }
 

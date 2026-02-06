@@ -121,5 +121,15 @@ function handleMenuSelect(key, item) {
       }
     }
   }
+
+  /* 菜单项文字大小统一 */
+  .n-menu-item-content .n-menu-item-content-header {
+    font-size: 14px;
+  }
+
+  /* 质量管理及OA管理子功能字体再调小一号 */
+  .n-submenu .n-menu-item-content .n-menu-item-content-header {
+    font-size: 12px;
+  }
 }
 </style>

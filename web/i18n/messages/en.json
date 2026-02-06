@@ -1,6 +1,6 @@
 {
   "lang": "English",
-  "app_name": "Vue FastAPI Admin",
+  "app_name": "结构件经营管理平台",
   "header": {
     "label_profile": "Profile",
     "label_logout": "Logout",
@@ -13,7 +13,8 @@
       "text_login": "Login",
       "message_input_username_password": "Please enter username and password",
       "message_verifying": "Verifying...",
-      "message_login_success": "Login successful"
+      "message_login_success": "Login successful",
+      "message_login_failed": "Login failed, please try again"
     },
     "workbench": {
       "label_workbench": "Workbench",

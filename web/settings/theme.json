@@ -8,10 +8,10 @@
   },
   "naiveThemeOverrides": {
     "common": {
-      "primaryColor": "#F4511E",
-      "primaryColorHover": "#F4511E",
-      "primaryColorPressed": "#2B4C59FF",
-      "primaryColorSuppl": "#F4511E",
+      "primaryColor": "#2080F0FF",
+      "primaryColorHover": "#4098FCFF",
+      "primaryColorPressed": "#1060C9FF",
+      "primaryColorSuppl": "#4098FCFF",
 
       "infoColor": "#2080F0FF",
       "infoColorHover": "#4098FCFF",

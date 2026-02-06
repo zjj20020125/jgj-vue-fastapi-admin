@@ -7,7 +7,7 @@ export const PROXY_CONFIG = {
   //  * @转发路径  http://localhost:9999/api/v1 +/user
   //  */
   // '/api': {
-  //   target: 'http://localhost:9999/api/v1',
+  //   target: 'http://localhost:9999',
   //   changeOrigin: true,
   //   rewrite: (path) => path.replace(new RegExp('^/api'), ''),
   // },
@@ -17,7 +17,7 @@ export const PROXY_CONFIG = {
    * @转发路径  http://localhost:9999/api/v1/user
    */
   '/api/v1': {
-    target: 'http://127.0.0.1:9999',
+    target: 'http://127.0.0.1:8002',  // 更新为正确的后端端口
     changeOrigin: true,
   },
 }

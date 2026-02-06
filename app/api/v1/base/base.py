@@ -12,6 +12,7 @@ from app.schemas.users import UpdatePassword
 from app.settings import settings
 from app.utils.jwt_utils import create_access_token
 from app.utils.password import get_password_hash, verify_password
+from app.log import logger
 
 router = APIRouter()
 
@@ -49,38 +50,53 @@ async def get_userinfo():
 @router.get("/usermenu", summary="查看用户菜单", dependencies=[DependAuth])
 async def get_user_menu():
     user_id = CTX_USER_ID.get()
+    logger.info(f"获取用户菜单，用户ID: {user_id}")
     user_obj = await User.filter(id=user_id).first()
-    menus: list[Menu] = []
+    
+    # 优化查询：一次性获取所有相关数据
     if user_obj.is_superuser:
-        menus = await Menu.all()
+        # 超级用户获取所有菜单
+        logger.info("用户是超级用户，获取所有菜单")
+        menus = await Menu.all()  # 移除不存在的 prefetch_related('parent')
     else:
-        role_objs: list[Role] = await user_obj.roles
+        # 普通用户通过角色获取菜单
+        logger.info("用户是普通用户，通过角色获取菜单")
+        role_objs = await user_obj.roles
+        menu_ids = set()
         for role_obj in role_objs:
-            menu = await role_obj.menus
-            menus.extend(menu)
-        menus = list(set(menus))
-    parent_menus: list[Menu] = []
-    for menu in menus:
-        if menu.parent_id == 0:
-            parent_menus.append(menu)
-    res = []
+            role_menus = await role_obj.menus
+            for menu in role_menus:
+                menu_ids.add(menu.id)
+        menus = await Menu.filter(id__in=list(menu_ids))
+    
+    # 构建菜单树结构
+    menu_dict_list = []
+    parent_menus = [menu for menu in menus if menu.parent_id == 0]
+    
     for parent_menu in parent_menus:
         parent_menu_dict = await parent_menu.to_dict()
         parent_menu_dict["children"] = []
-        for menu in menus:
-            if menu.parent_id == parent_menu.id:
-                parent_menu_dict["children"].append(await menu.to_dict())
-        res.append(parent_menu_dict)
-    return Success(data=res)
+        
+        # 获取当前父菜单的子菜单
+        child_menus = [menu for menu in menus if menu.parent_id == parent_menu.id]
+        for menu in child_menus:
+            parent_menu_dict["children"].append(await menu.to_dict())
+        
+        menu_dict_list.append(parent_menu_dict)
+    
+    logger.info(f"返回 {len(menu_dict_list)} 个父级菜单")
+    return Success(data=menu_dict_list)
 
 
 @router.get("/userapi", summary="查看用户API", dependencies=[DependAuth])
 async def get_user_api():
     user_id = CTX_USER_ID.get()
+    logger.info(f"获取用户API权限，用户ID: {user_id}")
     user_obj = await User.filter(id=user_id).first()
     if user_obj.is_superuser:
         api_objs: list[Api] = await Api.all()
         apis = [api.method.lower() + api.path for api in api_objs]
+        logger.info(f"超级用户，返回 {len(apis)} 个API权限")
         return Success(data=apis)
     role_objs: list[Role] = await user_obj.roles
     apis = []
@@ -88,6 +104,7 @@ async def get_user_api():
         api_objs: list[Api] = await role_obj.apis
         apis.extend([api.method.lower() + api.path for api in api_objs])
     apis = list(set(apis))
+    logger.info(f"普通用户，返回 {len(apis)} 个API权限")
     return Success(data=apis)
 
 

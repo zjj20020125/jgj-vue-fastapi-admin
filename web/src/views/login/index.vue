@@ -54,7 +54,7 @@
 
 <script setup>
 import { lStorage, setToken } from '@/utils'
-import bgImg from '@/assets/images/login_bg.webp'
+import bgImg from '@/assets/images/all.jpg'
 import api from '@/api'
 import { addDynamicRoutes } from '@/router'
 import { useI18n } from 'vue-i18n'
@@ -79,6 +79,8 @@ function initLoginInfo() {
 }
 
 const loading = ref(false)
+let loadingMessage = null
+
 async function handleLogin() {
   const { username, password } = loginInfo.value
   if (!username || !password) {
@@ -87,11 +89,19 @@ async function handleLogin() {
   }
   try {
     loading.value = true
-    $message.loading(t('views.login.message_verifying'))
+    // 使用loading方法并保存引用以便后续关闭
+    loadingMessage = $message.loading(t('views.login.message_verifying') + ' (可能需要几秒钟，请耐心等待...)', { duration: 0 })
     const res = await api.login({ username, password: password.toString() })
+    
+    // 关闭加载消息
+    if (loadingMessage) {
+      loadingMessage.destroy()
+    }
+    
     $message.success(t('views.login.message_login_success'))
     setToken(res.data.access_token)
-    await addDynamicRoutes()
+    
+    // 立即跳转到首页，不等待动态路由加载完成
     if (query.redirect) {
       const path = query.redirect
       console.log('path', { path, query })
@@ -100,9 +110,34 @@ async function handleLogin() {
     } else {
       router.push('/')
     }
+    
+    // 在后台异步加载动态路由，避免阻塞登录流程
+    try {
+      await addDynamicRoutes()
+    } catch (error) {
+      console.error('加载动态路由失败:', error)
+      $message.error('权限加载失败，部分功能可能受限')
+    }
   } catch (e) {
+    // 关闭加载消息
+    if (loadingMessage) {
+      loadingMessage.destroy()
+    }
+    
     console.error('login error', e.error)
+    let errorMessage = t('views.login.message_login_failed')
+    if (e.code === 408) {
+      errorMessage = '登录请求超时，请检查网络连接或稍后再试'
+    } else if (e.message && e.message.includes('timeout')) {
+      errorMessage = '登录超时，请检查服务器连接状态'
+    } else if (e.error && e.error.detail) {
+      errorMessage = e.error.detail
+    } else if (e.message) {
+      errorMessage = e.message
+    }
+    $message.error(errorMessage)
+  } finally {
+    loading.value = false
   }
-  loading.value = false
 }
 </script>

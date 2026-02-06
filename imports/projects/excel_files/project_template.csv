@@ -1,0 +1,4 @@
+project_name,product_name,customer_name,project_leader,planned_start_date,planned_end_date,status,description
+项目A,产品X,客户甲,张三,2024-01-01,2024-06-01,进行中,这是一个示例项目
+项目B,产品Y,客户乙,李四,2024-02-01,2024-08-01,计划中,另一个示例项目
+项目C,产品Z,客户丙,王五,2024-03-01,2024-09-01,已完成,已完成的项目示例

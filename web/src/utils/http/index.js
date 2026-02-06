@@ -3,7 +3,7 @@ import { resReject, resResolve, reqReject, reqResolve } from './interceptors'
 
 export function createAxios(options = {}) {
   const defaultOptions = {
-    timeout: 12000,
+    timeout: 60000, // 增加超时时间到60秒
   }
   const service = axios.create({
     ...defaultOptions,

@@ -33,15 +33,21 @@ class UserController(CRUDBase[User, UserCreate, UserUpdate]):
         await user.save()
 
     async def authenticate(self, credentials: CredentialsSchema) -> Optional["User"]:
-        user = await self.model.filter(username=credentials.username).first()
-        if not user:
-            raise HTTPException(status_code=400, detail="无效的用户名")
-        verified = verify_password(credentials.password, user.password)
-        if not verified:
-            raise HTTPException(status_code=400, detail="密码错误!")
-        if not user.is_active:
-            raise HTTPException(status_code=400, detail="用户已被禁用")
-        return user
+        try:
+            user = await self.model.filter(username=credentials.username).first()
+            if not user:
+                raise HTTPException(status_code=400, detail="无效的用户名")
+            verified = verify_password(credentials.password, user.password)
+            if not verified:
+                raise HTTPException(status_code=400, detail="密码错误!")
+            if not user.is_active:
+                raise HTTPException(status_code=400, detail="用户已被禁用")
+            return user
+        except Exception as e:
+            # 记录异常以便调试
+            from app.log import logger
+            logger.error(f"Authentication error: {str(e)}")
+            raise
 
     async def update_roles(self, user: User, role_ids: List[int]) -> None:
         await user.roles.clear()
