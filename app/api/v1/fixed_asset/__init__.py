@@ -1,0 +1,1 @@
+from .fixed_asset import router as fixed_asset_router
