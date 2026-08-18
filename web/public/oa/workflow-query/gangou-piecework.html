@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>钢构备料切割工时计件系统</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #ffffff;
+    --line: #e2e8f0;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --brand: #2563eb;
+    --brand-dark: #1d4ed8;
+    --laser: #0ea5e9;
+    --flame: #f97316;
+    --ok: #16a34a;
+    --err: #dc2626;
+    --err-bg: #fef2f2;
+    --shadow: 0 1px 3px rgba(15, 23, 42, .08), 0 8px 24px rgba(15, 23, 42, .06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header.app {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  header.app h1 {
+    font-size: 22px; margin: 0; letter-spacing: .5px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  header.app h1 .logo {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--brand), var(--laser));
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 18px;
+  }
+  header.app .sub { color: var(--muted); font-size: 13px; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; box-shadow: var(--shadow); padding: 20px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 15px; margin: 0 0 16px; color: var(--ink);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card h2 .bar { width: 4px; height: 16px; border-radius: 2px; background: var(--brand); }
+
+  /* 工序多选 */
+  .proc-group { display: flex; gap: 12px; flex-wrap: wrap; }
+  .proc-chip {
+    position: relative; cursor: pointer; user-select: none;
+    border: 2px solid var(--line); border-radius: 10px;
+    padding: 10px 18px; font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px; transition: all .15s;
+    background: #f8fafc;
+  }
+  .proc-chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .proc-chip .dot { width: 12px; height: 12px; border-radius: 50%; background: #cbd5e1; transition: all .15s; }
+  .proc-chip[data-proc="激光"].on { border-color: var(--laser); background: #ecfeff; color: var(--laser); }
+  .proc-chip[data-proc="激光"].on .dot { background: var(--laser); }
+  .proc-chip[data-proc="火焰"].on { border-color: var(--flame); background: #fff7ed; color: var(--flame); }
+  .proc-chip[data-proc="火焰"].on .dot { background: var(--flame); }
+
+  /* 录入行 */
+  .grid {
+    display: grid;
+    grid-template-columns: 130px 1fr 1fr 1fr 1fr auto;
+    gap: 12px; align-items: end;
+  }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+  .field .req::after { content: " *"; color: var(--err); }
+  .field select, .field input {
+    width: 100%; padding: 9px 10px; font-size: 14px;
+    border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field select:focus, .field input:focus {
+    outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+  }
+  .field input:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+  .field .readout {
+    padding: 9px 10px; border-radius: 8px; background: #f8fafc; border: 1px dashed var(--line);
+    font-size: 14px; color: var(--muted); min-height: 38px; display: flex; align-items: center;
+  }
+  .btn {
+    border: none; cursor: pointer; border-radius: 8px; font-size: 14px; font-weight: 600;
+    padding: 10px 18px; transition: all .15s;
+  }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-dark); }
+  .btn-ghost { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); }
+  .btn-ghost:hover { background: #e2e8f0; }
+
+  .result-line {
+    margin-top: 16px; padding: 14px 16px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    font-size: 14px;
+  }
+  .result-line.ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: var(--ok); }
+  .result-line.err { background: var(--err-bg); border: 1px solid #fecaca; color: var(--err); }
+  .result-line .num { font-size: 22px; font-weight: 800; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--line); }
+  th { background: #f8fafc; color: var(--muted); font-weight: 600; }
+  td .tag { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  td .tag.激光 { background: #ecfeff; color: var(--laser); }
+  td .tag.火焰 { background: #fff7ed; color: var(--flame); }
+  tr:last-child td { border-bottom: none; }
+  .del { color: var(--err); cursor: pointer; background: none; border: none; font-size: 13px; }
+  .del:hover { text-decoration: underline; }
+  .empty { text-align: center; color: var(--muted); padding: 26px; font-size: 13px; }
+  tfoot td { background: #f8fafc; font-weight: 700; color: var(--ink); border-top: 2px solid var(--line); }
+
+  .hint { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.7; }
+  .hint code { background: #f1f5f9; padding: 1px 6px; border-radius: 4px; }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .grid .actions { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app">
+    <h1><span class="logo">⚙</span>钢构备料切割工时计件系统</h1>
+    <span class="sub">激光 / 火焰 切割工时自动计件 · 内部使用</span>
+  </header>
+
+  <!-- 工序多选 -->
+  <div class="card">
+    <h2><span class="bar"></span>工序（可多选）</h2>
+    <div class="proc-group" id="procGroup">
+      <label class="proc-chip" data-proc="激光"><input type="checkbox" value="激光"><span class="dot"></span>激光</label>
+      <label class="proc-chip" data-proc="火焰"><input type="checkbox" value="火焰"><span class="dot"></span>火焰</label>
+    </div>
+    <div class="hint">勾选后，下方录入区的“工序”下拉将仅包含已勾选项。可同时勾选激光与火焰，分别录入不同工序的切割任务。</div>
+  </div>
+
+  <!-- 录入区 -->
+  <div class="card">
+    <h2><span class="bar"></span>切割录入</h2>
+    <div class="grid">
+      <div class="field">
+        <label class="req">工序</label>
+        <select id="inProc"></select>
+      </div>
+      <div class="field">
+        <label class="req">板厚 (mm)</label>
+        <input id="inThick" type="number" step="0.1" min="0" placeholder="如 6 / 20" />
+      </div>
+      <div class="field">
+        <label class="req">切割长度 (mm)</label>
+        <input id="inLen" type="number" step="1" min="0" placeholder="如 1073" />
+      </div>
+      <div class="field">
+        <label>火焰速度 (mm/min)</label>
+        <div class="readout" id="inSpeed">—</div>
+      </div>
+      <div class="field">
+        <label>预算工时</label>
+        <div class="readout" id="inHour">—</div>
+      </div>
+      <div class="field actions">
+        <label>&nbsp;</label>
+        <button class="btn btn-primary" id="btnAdd">加入明细</button>
+      </div>
+    </div>
+    <div class="result-line ok" id="liveResult" style="display:none;"></div>
+    <div class="hint">
+      板厚需与价目表<strong>精确匹配</strong>，否则无法计算并提示无对应单价。
+    </div>
+  </div>
+
+  <!-- 明细汇总 -->
+  <div class="card">
+    <h2><span class="bar"></span>计件明细</h2>
+    <table id="tbl">
+      <thead>
+        <tr>
+          <th>#</th><th>工序</th><th>板厚(mm)</th><th>切割长度(mm)</th><th>火焰速度</th><th>工时</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5" style="text-align:right;">合计工时</td>
+          <td id="sumHour">0.00</td>
+          <td><button class="btn btn-ghost" id="btnClear" style="padding:5px 12px;font-size:12px;">清空</button></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<script>
+/* =======================================================================
+ * 后台价目表（元/米 不在界面展示，仅用于计算）
+ * 数据来源：钢构件车间备料工时计件工具.xlsx
+ * ===================================================================== */
+const PRICE = {
+  // 激光：板厚(mm) -> 单价(元/米)
+  "激光": {
+    2: 0.45, 3: 0.45, 4: 0.45, 5: 0.45, 6: 0.45,
+    8: 0.585, 10: 0.78, 14: 0.6, 20: 0.8, 30: 0.85
+  },
+  // 火焰：板厚(mm) -> { speed: 火焰速度(mm/min), price: 单价(元/米) }
+  "火焰": {
+    40: { speed: 260, price: 0.35 },
+    50: { speed: 250, price: 0.35 }
+  }
+};
+
+/* ---------- 工时计算内核 ---------- */
+// 返回 { ok, hour, speed, msg }
+function calc(proc, thick, len) {
+  if (!proc) return { ok: false, msg: "请选择工序" };
+  if (!(thick > 0)) return { ok: false, msg: "请填写有效板厚" };
+  if (!(len > 0)) return { ok: false, msg: "请填写有效切割长度" };
+
+  if (proc === "激光") {
+    const price = PRICE["激光"][thick];
+    if (price === undefined) {
+      return { ok: false, msg: `激光无 ${thick}mm 板厚对应单价，无法计算` };
+    }
+    const hour = Math.round((len / 1000 * price) * 100) / 100;
+    return { ok: true, hour, speed: null };
+  }
+
+  if (proc === "火焰") {
+    const item = PRICE["火焰"][thick];
+    if (item === undefined) {
+      return { ok: false, msg: `火焰无 ${thick}mm 板厚对应单价，无法计算` };
+    }
+    const hour = Math.round((len / item.speed * item.price) * 100) / 100;
+    return { ok: true, hour, speed: item.speed };
+  }
+  return { ok: false, msg: "未知工序" };
+}
+
+/* ---------- 工序多选联动 ---------- */
+const procGroup = document.getElementById("procGroup");
+const inProc = document.getElementById("inProc");
+
+function selectedProcs() {
+  return [...procGroup.querySelectorAll("input:checked")].map(c => c.value);
+}
+function refreshProcSelect() {
+  const procs = selectedProcs();
+  const prev = inProc.value;
+  inProc.innerHTML = "";
+  if (procs.length === 0) {
+    const o = document.createElement("option");
+    o.value = ""; o.textContent = "请先在上方勾选工序";
+    inProc.appendChild(o);
+    inProc.disabled = true;
+  } else {
+    inProc.disabled = false;
+    procs.forEach(p => {
+      const o = document.createElement("option");
+      o.value = p; o.textContent = p;
+      inProc.appendChild(o);
+    });
+    if (procs.includes(prev)) inProc.value = prev;
+  }
+  onInputChange();
+}
+procGroup.addEventListener("change", (e) => {
+  const chip = e.target.closest(".proc-chip");
+  if (chip) chip.classList.toggle("on", e.target.checked);
+  refreshProcSelect();
+});
+
+/* ---------- 录入区实时联动 ---------- */
+const inThick = document.getElementById("inThick");
+const inLen = document.getElementById("inLen");
+const inSpeed = document.getElementById("inSpeed");
+const inHour = document.getElementById("inHour");
+const liveResult = document.getElementById("liveResult");
+
+function onInputChange() {
+  const proc = inProc.value;
+  const thick = parseFloat(inThick.value);
+  const len = parseFloat(inLen.value);
+
+  // 火焰速度：按板厚自动带出；激光工序不需要
+  if (proc === "火焰") {
+    const item = PRICE["火焰"][thick];
+    inSpeed.textContent = item ? item.speed : "—";
+  } else {
+    inSpeed.textContent = "不适用";
+  }
+
+  // 实时预算工时
+  const empty = (!proc || !(thick > 0) || !(len > 0));
+  if (empty) {
+    inHour.textContent = "—";
+    liveResult.style.display = "none";
+    return;
+  }
+  const r = calc(proc, thick, len);
+  if (r.ok) {
+    inHour.textContent = r.hour.toFixed(2);
+    liveResult.className = "result-line ok";
+    liveResult.innerHTML = `<span>预算工时（${proc}，板厚 ${thick}mm，长度 ${len}mm）</span><span class="num">${r.hour.toFixed(2)}</span>`;
+    liveResult.style.display = "flex";
+  } else {
+    inHour.textContent = "—";
+    liveResult.className = "result-line err";
+    liveResult.innerHTML = `<span>⚠ ${r.msg}</span>`;
+    liveResult.style.display = "flex";
+  }
+}
+[inProc, inThick, inLen].forEach(el => {
+  el.addEventListener("input", onInputChange);
+  el.addEventListener("change", onInputChange);
+});
+
+/* ---------- 明细表 ---------- */
+const rows = [];
+const tbody = document.getElementById("tbody");
+const sumHour = document.getElementById("sumHour");
+
+function renderTable() {
+  tbody.innerHTML = "";
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" class="empty">暂无明细，请在上方录入后点击“加入明细”。</td></tr>`;
+    sumHour.textContent = "0.00";
+    return;
+  }
+  let total = 0;
+  rows.forEach((r, i) => {
+    total += r.hour;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${i + 1}</td>
+      <td><span class="tag ${r.proc}">${r.proc}</span></td>
+      <td>${r.thick}</td>
+      <td>${r.len}</td>
+      <td>${r.speed == null ? "—" : r.speed}</td>
+      <td><strong>${r.hour.toFixed(2)}</strong></td>
+      <td><button class="del" data-i="${i}">删除</button></td>`;
+    tbody.appendChild(tr);
+  });
+  sumHour.textContent = total.toFixed(2);
+}
+tbody.addEventListener("click", (e) => {
+  const b = e.target.closest(".del");
+  if (b) { rows.splice(+b.dataset.i, 1); renderTable(); }
+});
+
+document.getElementById("btnAdd").addEventListener("click", () => {
+  const proc = inProc.value;
+  const thick = parseFloat(inThick.value);
+  const len = parseFloat(inLen.value);
+  const r = calc(proc, thick, len);
+  if (!r.ok) {
+    liveResult.className = "result-line err";
+    liveResult.innerHTML = `<span>⚠ ${r.msg}</span>`;
+    liveResult.style.display = "flex";
+    return;
+  }
+  rows.push({ proc, thick, len, speed: r.speed, hour: r.hour });
+  renderTable();
+  inThick.value = ""; inLen.value = "";
+  onInputChange();
+});
+
+document.getElementById("btnClear").addEventListener("click", () => {
+  if (rows.length && confirm("确定清空全部明细？")) { rows.length = 0; renderTable(); }
+});
+
+/* ---------- 初始化 ---------- */
+refreshProcSelect();
+renderTable();
+</script>
+</body>
+</html>
