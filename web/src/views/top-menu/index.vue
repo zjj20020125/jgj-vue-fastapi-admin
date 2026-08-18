@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <NLayout has-sider wh-full>
     <NLayoutSider
       bordered
@@ -38,7 +38,7 @@
               <NInput
                 v-model:value="queryItems.projectName"
                 clearable
-                type="text"
+                link
                 placeholder="请输入项目名称"
                 @keypress.enter="$table?.handleSearch()"
               />
@@ -47,7 +47,7 @@
               <NInput
                 v-model:value="queryItems.projectCode"
                 clearable
-                type="text"
+                link
                 placeholder="请输入项目编号"
                 @keypress.enter="$table?.handleSearch()"
               />
@@ -389,3 +389,4 @@ const validateAddProject = {
   ],
 }
 </script>
+

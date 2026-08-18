@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <CommonPage show-footer title="文件上传">
     <template #action>
       <NButton type="primary" @click="handleAdd">
@@ -17,7 +17,7 @@
           <NInput
             v-model:value="queryItems.fileName"
             clearable
-            type="text"
+            link
             placeholder="请输入文件名"
             @keypress.enter="$table?.handleSearch()"
           />
@@ -26,7 +26,7 @@
           <NInput
             v-model:value="queryItems.fileType"
             clearable
-            type="text"
+            link
             placeholder="请输入文件类型"
             @keypress.enter="$table?.handleSearch()"
           />

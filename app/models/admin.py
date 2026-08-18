@@ -22,6 +22,28 @@ class User(BaseModel, TimestampMixin):
         table = "user"
 
 
+class Users(BaseModel):
+    id = fields.IntField(pk=True, description="用户ID（主键）")
+    emp_number = fields.CharField(max_length=50, null=True, description="员工编号")
+    password_hash = fields.CharField(max_length=255, description="密码哈希值")
+    name = fields.CharField(max_length=100, description="姓名")
+    role = fields.CharField(max_length=20, default="user", description="角色")
+    email = fields.CharField(max_length=100, null=True, description="邮箱")
+    phone = fields.CharField(max_length=20, null=True, description="手机号")
+    department = fields.CharField(max_length=100, null=True, description="部门")
+    dept_id = fields.IntField(null=True, description="部门ID", index=True)
+    position = fields.CharField(max_length=100, null=True, description="职位")
+    is_active = fields.BooleanField(default=True, description="是否激活")
+    last_login = fields.DatetimeField(null=True, description="最后登录时间")
+    created_at = fields.DatetimeField(null=True, description="创建时间")
+    updated_at = fields.DatetimeField(null=True, description="更新时间")
+    username_backup = fields.CharField(max_length=100, null=True)
+    roles = fields.ManyToManyField("models.Role", related_name="users_roles")
+
+    class Meta:
+        table = "users"
+
+
 class Role(BaseModel, TimestampMixin):
     name = fields.CharField(max_length=20, unique=True, description="角色名称", index=True)
     desc = fields.CharField(max_length=500, null=True, description="角色描述")
@@ -74,6 +96,15 @@ class DeptClosure(BaseModel, TimestampMixin):
     ancestor = fields.IntField(description="父代", index=True)
     descendant = fields.IntField(description="子代", index=True)
     level = fields.IntField(default=0, description="深度", index=True)
+
+
+class DeptRole(BaseModel, TimestampMixin):
+    dept = fields.ForeignKeyField("models.Dept", related_name="dept_roles", description="部门")
+    role = fields.ForeignKeyField("models.Role", related_name="role_depts", description="角色")
+
+    class Meta:
+        table = "dept_role"
+        unique_together = ("dept", "role")
 
 
 class AuditLog(BaseModel, TimestampMixin):

@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import { onMounted, ref } from 'vue'
 import { NInput, NSelect, NPopover } from 'naive-ui'
 import TheIcon from '@/components/icon/TheIcon.vue'
@@ -220,7 +220,7 @@ const columns = [
           <NInput
             v-model:value="queryItems.username"
             clearable
-            type="text"
+            link
             placeholder="请输入用户名称"
             @keypress.enter="$table?.handleSearch()"
           />
@@ -229,7 +229,7 @@ const columns = [
           <NInput
             v-model:value="queryItems.module"
             clearable
-            type="text"
+            link
             placeholder="请输入功能模块"
             @keypress.enter="$table?.handleSearch()"
           />
@@ -238,7 +238,7 @@ const columns = [
           <NInput
             v-model:value="queryItems.summary"
             clearable
-            type="text"
+            link
             placeholder="请输入接口概要"
             @keypress.enter="$table?.handleSearch()"
           />
@@ -256,7 +256,7 @@ const columns = [
           <NInput
             v-model:value="queryItems.path"
             clearable
-            type="text"
+            link
             placeholder="请输入请求路径"
             @keypress.enter="$table?.handleSearch()"
           />
@@ -265,7 +265,7 @@ const columns = [
           <NInput
             v-model:value="queryItems.status"
             clearable
-            type="text"
+            link
             placeholder="请输入状态码"
             @keypress.enter="$table?.handleSearch()"
           />
@@ -283,3 +283,4 @@ const columns = [
     </CrudTable>
   </CommonPage>
 </template>
+

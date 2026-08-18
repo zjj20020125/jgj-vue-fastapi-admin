@@ -1,5 +1,5 @@
 <template>
-  <ScrollX ref="scrollXRef" class="bg-white dark:bg-dark!">
+  <ScrollX ref="scrollXRef" class="bg-white dark:bg-dark! flex items-center">
     <n-tag
       v-for="tag in tagsStore.tags"
       ref="tabRefs"
@@ -13,6 +13,21 @@
     >
       {{ tag.title }}
     </n-tag>
+    
+    <!-- 关闭其他标签页按钮 -->
+    <n-button
+      v-if="tagsStore.tags.length > 1"
+      text
+      class="ml-10 mr-5"
+      title="关闭其他标签页"
+      @click="handleCloseOther"
+    >
+      <template #icon>
+        <n-icon size="16">
+          <icon-mdi:close-box-multiple />
+        </n-icon>
+      </template>
+    </n-button>
     <ContextMenu
       v-if="contextMenuOption.show"
       v-model:show="contextMenuOption.show"
@@ -27,6 +42,7 @@
 import ContextMenu from './ContextMenu.vue'
 import { useTagsStore } from '@/store'
 import ScrollX from '@/components/common/ScrollX.vue'
+import { renderIcon } from '@/utils'
 
 const route = useRoute()
 const router = useRouter()
@@ -85,6 +101,12 @@ async function handleContextMenu(e, tagItem) {
   setContextMenu(clientX, clientY, tagItem.path)
   await nextTick()
   showContextMenu()
+}
+
+// 关闭其他标签页
+function handleCloseOther() {
+  tagsStore.removeOther()
+  $message.success('已关闭其他标签页')
 }
 </script>
 

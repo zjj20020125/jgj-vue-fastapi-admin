@@ -24,6 +24,14 @@ export default defineConfig(({ command, mode }) => {
     },
     define: viteDefine,
     plugins: createVitePlugins(viteEnv, isBuild),
+    css: {
+      preprocessorOptions: {
+        scss: {
+          api: 'modern-compiler',
+          silenceDeprecations: ['legacy-js-api']
+        }
+      }
+    },
     server: {
       host: '0.0.0.0',
       port: VITE_PORT,
@@ -37,8 +45,8 @@ export default defineConfig(({ command, mode }) => {
     build: {
       target: 'es2015',
       outDir: OUTPUT_DIR || 'dist',
-      reportCompressedSize: false, // 启用/禁用 gzip 压缩大小报告
-      chunkSizeWarningLimit: 1024, // chunk 大小警告的限制（单位kb）
+      reportCompressedSize: false,
+      chunkSizeWarningLimit: 1024,
     },
   }
 })

@@ -15,6 +15,9 @@ export const useUserStore = defineStore('user', {
       return this.userInfo?.id
     },
     name() {
+      return this.userInfo?.name
+    },
+    username() {
       return this.userInfo?.username
     },
     email() {
@@ -38,13 +41,20 @@ export const useUserStore = defineStore('user', {
       try {
         const res = await api.getUserInfo()
         if (res.code === 401) {
+          console.warn('获取用户信息时认证失败')
           this.logout()
-          return
+          return { code: 401, message: '认证失败' }
         }
-        const { id, username, email, avatar, roles, is_superuser, is_active } = res.data
-        this.userInfo = { id, username, email, avatar, roles, is_superuser, is_active }
+        const { id, username, name, email, avatar, roles, is_superuser, is_active } = res.data
+        this.userInfo = { id, username, name, email, avatar, roles, is_superuser, is_active }
         return res.data
       } catch (error) {
+        console.error('获取用户信息失败:', error)
+        // 如果是认证错误，执行登出
+        if (error.code === 401) {
+          this.logout()
+          return { code: 401, message: '认证失败' }
+        }
         return error
       }
     },

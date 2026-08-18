@@ -74,3 +74,210 @@ export function debounce(method, wait, immediate) {
     }
   }
 }
+
+export function convertSscxStatisticsData(data, options = {}) {
+  const {
+    sortBy = 'value',
+    sortOrder = 'desc',
+    limit = 15,
+    excludeZero = true,
+    minValue = 1
+  } = options;
+
+  if (!data || typeof data !== 'object') {
+    return [];
+  }
+
+  let result = Object.entries(data)
+    .map(([key, value]) => ({
+      name: key,
+      value: typeof value === 'number' ? value : 0,
+      rawValue: value
+    }));
+
+  if (excludeZero) {
+    result = result.filter(item => item.value >= minValue);
+  }
+
+  result.sort((a, b) => {
+    const compare = sortBy === 'name' 
+      ? a.name.localeCompare(b.name)
+      : a.value - b.value;
+    return sortOrder === 'desc' ? -compare : compare;
+  });
+
+  if (limit > 0) {
+    result = result.slice(0, limit);
+  }
+
+  return result;
+}
+
+export function convertSscxTrendData(data, options = {}) {
+  const {
+    sortBy = 'date',
+    sortOrder = 'asc'
+  } = options;
+
+  if (!data || typeof data !== 'object') {
+    return [];
+  }
+
+  let result = Object.entries(data)
+    .map(([date, value]) => ({
+      date,
+      value: typeof value === 'number' ? value : 0,
+      rawValue: value
+    }));
+
+  result.sort((a, b) => {
+    const compare = sortBy === 'date'
+      ? new Date(a.date) - new Date(b.date)
+      : a.value - b.value;
+    return sortOrder === 'desc' ? -compare : compare;
+  });
+
+  return result;
+}
+
+export function getSscxDataSummary(data, isTrend = false) {
+  if (!data || typeof data !== 'object') {
+    return {
+      total: 0,
+      count: 0,
+      average: 0,
+      max: 0,
+      min: 0,
+      maxItem: null,
+      minItem: null
+    };
+  }
+
+  const values = Object.values(data).filter(v => typeof v === 'number');
+  
+  if (values.length === 0) {
+    return {
+      total: 0,
+      count: 0,
+      average: 0,
+      max: 0,
+      min: 0,
+      maxItem: null,
+      minItem: null
+    };
+  }
+
+  const total = values.reduce((sum, v) => sum + v, 0);
+  const count = values.length;
+  const max = Math.max(...values);
+  const min = Math.min(...values);
+
+  let maxItem = null;
+  let minItem = null;
+
+  for (const [key, value] of Object.entries(data)) {
+    if (typeof value === 'number') {
+      if (value === max) maxItem = key;
+      if (value === min) minItem = key;
+    }
+  }
+
+  return {
+    total: Math.round(total * 100) / 100,
+    count,
+    average: Math.round((total / count) * 100) / 100,
+    max,
+    min,
+    maxItem,
+    minItem,
+    dataType: isTrend ? 'trend' : 'statistics'
+  };
+}
+
+export function getSscxChartConfig(type = 'line', options = {}) {
+  const {
+    title = '',
+    xAxisLabel = '日期',
+    yAxisLabel = '数值',
+    color = '#409EFF',
+    smooth = true,
+    showLegend = true,
+    animation = true
+  } = options;
+
+  const baseConfig = {
+    tooltip: {
+      trigger: type === 'pie' ? 'item' : 'axis',
+      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+      borderColor: '#e0e0e0',
+      borderWidth: 1,
+      textStyle: {
+        color: '#333'
+      }
+    },
+    legend: {
+      show: showLegend,
+      bottom: 0
+    },
+    animation: animation,
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '15%',
+      top: '10%',
+      containLabel: true
+    }
+  };
+
+  if (type === 'line' || type === 'bar') {
+    baseConfig.xAxis = {
+      type: 'category',
+      data: [],
+      name: xAxisLabel,
+      axisLabel: {
+        rotate: 45,
+        fontSize: 12
+      }
+    };
+    baseConfig.yAxis = {
+      type: 'value',
+      name: yAxisLabel
+    };
+    baseConfig.series = [{
+      type,
+      smooth: type === 'line' ? smooth : undefined,
+      data: [],
+      itemStyle: {
+        color
+      }
+    }];
+  } else if (type === 'pie') {
+    baseConfig.series = [{
+      type: 'pie',
+      radius: ['40%', '70%'],
+      center: ['50%', '50%'],
+      avoidLabelOverlap: false,
+      itemStyle: {
+        borderRadius: 8,
+        borderColor: '#fff',
+        borderWidth: 2
+      },
+      label: {
+        show: false
+      },
+      emphasis: {
+        label: {
+          show: true,
+          fontSize: 16,
+          fontWeight: 'bold'
+        }
+      },
+      labelLine: {
+        show: false
+      },
+      data: []
+    }];
+  }
+
+  return baseConfig;
+}

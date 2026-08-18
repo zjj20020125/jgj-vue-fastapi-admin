@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import { ref } from 'vue'
 import { NButton, NForm, NFormItem, NInput, NTabPane, NTabs, NImage } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
@@ -139,14 +139,14 @@ function validatePasswordSame(rule, value) {
             <NFormItem :label="$t('views.profile.label_username')" path="username">
               <NInput
                 v-model:value="infoForm.username"
-                type="text"
+                link
                 :placeholder="$t('views.profile.placeholder_username')"
               />
             </NFormItem>
             <NFormItem :label="$t('views.profile.label_email')" path="email">
               <NInput
                 v-model:value="infoForm.email"
-                type="text"
+                link
                 :placeholder="$t('views.profile.placeholder_email')"
               />
             </NFormItem>
@@ -200,3 +200,4 @@ function validatePasswordSame(rule, value) {
     </NTabs>
   </CommonPage>
 </template>
+

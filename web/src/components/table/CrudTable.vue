@@ -8,12 +8,15 @@
       :remote="remote"
       :loading="loading"
       :columns="columns"
-      :data="tableData"
+      :data="displayData"
       :scroll-x="scrollX"
       :row-key="(row) => row[rowKey]"
       :pagination="isPagination ? pagination : false"
+      :filters="filters"
+      :filter-mode="filterMode"
       @update:checked-row-keys="onChecked"
       @update:page="onPageChange"
+      @update:filters="handleFilterChange"
     />
   </div>
 </template>
@@ -70,17 +73,48 @@ const props = defineProps({
     type: Function,
     required: true,
   },
+  /**
+   * 筛选模式
+   */
+  filterMode: {
+    type: String,
+    default: 'or',
+    validator: (value) => ['or', 'and'].includes(value),
+  },
 })
 
 const emit = defineEmits(['update:queryItems', 'onChecked', 'onDataChange'])
 const loading = ref(false)
 const initQuery = { ...props.queryItems }
 const tableData = ref([])
+const allData = ref([])
+const filters = ref({})
+
+const displayData = computed(() => {
+  let result = [...tableData.value]
+  
+  // 前端筛选
+  if (Object.keys(filters.value).length > 0) {
+    result = result.filter(row => {
+      return Object.entries(filters.value).every(([key, filterValues]) => {
+        if (!filterValues || filterValues.length === 0) return true
+        const rowValue = row[key]
+        return filterValues.some(filterValue => {
+          if (rowValue === null || rowValue === undefined) return false
+          return String(rowValue).includes(String(filterValue))
+        })
+      })
+    })
+  }
+  
+  return result
+})
+
 const pagination = reactive({
   page: 1,
   page_size: 10,
-  pageSizes: [10, 20, 50, 100],
-  showSizePicker: true,
+  pageSizes: [10],
+  showSizePicker: false,
   prefix({ itemCount }) {
     return `共 ${itemCount} 条`
   },
@@ -108,9 +142,11 @@ async function handleQuery() {
       ...paginationParams,
     })
     tableData.value = data
+    allData.value = data
     pagination.itemCount = total || 0
   } catch (error) {
     tableData.value = []
+    allData.value = []
     pagination.itemCount = 0
   } finally {
     emit('onDataChange', tableData.value)
@@ -127,6 +163,7 @@ async function handleReset() {
     queryItems[key] = null
   }
   emit('update:queryItems', { ...queryItems, ...initQuery })
+  filters.value = {}
   await nextTick()
   pagination.page = 1
   handleQuery()
@@ -143,9 +180,14 @@ function onChecked(rowKeys) {
   }
 }
 
+function handleFilterChange(newFilters) {
+  filters.value = newFilters
+}
+
 defineExpose({
   handleSearch,
   handleReset,
   tableData,
+  allData,
 })
 </script>

@@ -33,22 +33,37 @@ import {
   NLayoutContent,
   NTree,
 } from 'naive-ui'
+import { useRouter } from 'vue-router'
 
-// 模拟OA管理分类数据
+const router = useRouter()
+
+// 模拟 OA 管理分类数据
 const oaCategories = ref([
-  { id: 1, name: '数据看板', children: [] },
+  { id: 1, name: '数据看板', path: '/oa/dashboard' },
   { id: 2, name: '流程管理', children: [] },
   { id: 3, name: '审批中心', children: [] },
   { id: 4, name: '通知公告', children: [] },
   { id: 5, name: '文档中心', children: [] },
 ])
 
-// OA管理分类点击事件
+// 初始化时跳转到 dashboard
+import { onMounted } from 'vue'
+onMounted(() => {
+  // 如果当前路径是 /oa，自动跳转到 /oa/dashboard
+  if (window.location.pathname === '/oa' || window.location.pathname === '/oa/') {
+    router.push('/oa/dashboard')
+  }
+})
+
+// OA 管理分类点击事件
 const nodeProps = ({ option }) => {
   return {
     onClick() {
-      console.log('点击了OA分类:', option.name)
-      // 这里可以实现按分类筛选OA相关内容
+      console.log('点击了 OA 分类:', option.name)
+      // 如果有路径则跳转
+      if (option.path) {
+        router.push(option.path)
+      }
     },
   }
 }

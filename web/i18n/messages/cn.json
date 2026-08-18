@@ -1,6 +1,6 @@
 {
   "lang": "中文",
-  "app_name": "结构件经营管理平台",
+  "app_name": "结构件数字化管理舱",
   "header": {
     "label_profile": "个人信息",
     "label_logout": "退出登录",
@@ -24,7 +24,10 @@
       "label_upcoming": "待办",
       "label_information": "消息",
       "label_project": "项目",
-      "label_more": "更多"
+      "label_more": "更多",
+      "label_managed_projects": "负责的项目",
+      "label_pending_tasks": "待完成任务",
+      "label_is_manager": "是否项目经理"
     },
     "profile": {
       "label_profile": "个人中心",

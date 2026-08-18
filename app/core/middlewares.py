@@ -62,22 +62,27 @@ class HttpAuditLogMiddleware(BaseHTTPMiddleware):
 
         # 获取请求体
         if request.method in ["POST", "PUT", "PATCH"]:
-            try:
-                body = await request.json()
-                args.update(body)
-            except json.JSONDecodeError:
+            content_type = request.headers.get("content-type", "").lower()
+            
+            if "multipart/form-data" in content_type:
+                args["__is_file_upload"] = True
+                args["__content_type"] = content_type
+            else:
                 try:
-                    body = await request.form()
-                    # args.update(body)
-                    for k, v in body.items():
-                        if hasattr(v, "filename"):  # 文件上传行为
-                            args[k] = v.filename
-                        elif isinstance(v, list) and v and hasattr(v[0], "filename"):
-                            args[k] = [file.filename for file in v]
-                        else:
-                            args[k] = v
-                except Exception:
-                    pass
+                    body = await request.json()
+                    args.update(body)
+                except json.JSONDecodeError:
+                    try:
+                        body = await request.form()
+                        for k, v in body.items():
+                            if hasattr(v, "filename"):
+                                args[k] = v.filename
+                            elif isinstance(v, list) and v and hasattr(v[0], "filename"):
+                                args[k] = [file.filename for file in v]
+                            else:
+                                args[k] = v
+                    except Exception:
+                        pass
 
         return args
 

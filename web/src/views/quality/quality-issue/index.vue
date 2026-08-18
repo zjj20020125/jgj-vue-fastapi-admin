@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <CommonPage show-footer title="质量问题">
     <template #action>
       <NButton type="primary" @click="handleAdd">
@@ -17,7 +17,7 @@
           <NInput
             v-model:value="queryItems.projectName"
             clearable
-            type="text"
+            link
             placeholder="请输入项目名称"
             @keypress.enter="$table?.handleSearch()"
           />
@@ -26,7 +26,7 @@
           <NInput
             v-model:value="queryItems.carNumber"
             clearable
-            type="text"
+            link
             placeholder="请输入车号"
             @keypress.enter="$table?.handleSearch()"
           />
@@ -35,7 +35,7 @@
           <NInput
             v-model:value="queryItems.processStep"
             clearable
-            type="text"
+            link
             placeholder="请输入工序"
             @keypress.enter="$table?.handleSearch()"
           />

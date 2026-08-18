@@ -36,9 +36,31 @@ import {
 
 // 模拟质量管理分类数据
 const qualityCategories = ref([
-  { id: 1, name: 'NCR管理', children: [] },
-  { id: 2, name: '文件管理', children: [] },
-  { id: 3, name: '质量问题跟踪', children: [] },
+  { 
+    id: 1, 
+    name: 'NCR管理', 
+    route: '/quality/ncr-management',
+    children: [
+      { id: 11, name: 'NCR列表', route: '/quality/ncr-management' },
+      { id: 12, name: 'NCR统计', route: '/quality/ncr-overview' }
+    ] 
+  },
+  { 
+    id: 2, 
+    name: '文件管理', 
+    route: '/quality/document-upload',
+    children: [
+      { id: 21, name: '文件上传', route: '/quality/document-upload' }
+    ]
+  },
+  { 
+    id: 3, 
+    name: '质量问题跟踪', 
+    route: '/quality/quality-issue',
+    children: [
+      { id: 31, name: '问题列表', route: '/quality/quality-issue' }
+    ]
+  },
   { id: 4, name: '质量报告', children: [] },
   { id: 5, name: '质量标准', children: [] },
 ])
@@ -48,8 +70,13 @@ const nodeProps = ({ option }) => {
   return {
     onClick() {
       console.log('点击了质量分类:', option.name)
-      // 这里可以实现按分类筛选质量管理相关内容
+      if (option.route) {
+        router.push(option.route)
+      }
     },
   }
 }
+
+import { useRouter } from 'vue-router'
+const router = useRouter()
 </script>

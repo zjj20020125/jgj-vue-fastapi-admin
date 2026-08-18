@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import { h, onMounted, ref, resolveDirective, withDirectives } from 'vue'
 import { NButton, NForm, NFormItem, NInput, NPopconfirm } from 'naive-ui'
 
@@ -209,7 +209,7 @@ const columns = [
           <NInput
             v-model:value="queryItems.path"
             clearable
-            type="text"
+            link
             placeholder="请输入API路径"
             @keypress.enter="$table?.handleSearch()"
           />
@@ -218,7 +218,7 @@ const columns = [
           <NInput
             v-model:value="queryItems.summary"
             clearable
-            type="text"
+            link
             placeholder="请输入API简介"
             @keypress.enter="$table?.handleSearch()"
           />
@@ -227,7 +227,7 @@ const columns = [
           <NInput
             v-model:value="queryItems.tags"
             clearable
-            type="text"
+            link
             placeholder="请输入API模块"
             @keypress.enter="$table?.handleSearch()"
           />
@@ -266,3 +266,4 @@ const columns = [
     </CrudModal>
   </CommonPage>
 </template>
+

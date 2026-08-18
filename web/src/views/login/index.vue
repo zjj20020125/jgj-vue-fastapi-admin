@@ -18,9 +18,13 @@
             v-model:value="loginInfo.username"
             autofocus
             class="h-50 items-center pl-10 text-16"
-            placeholder="admin"
+            placeholder="请输入工号"
             :maxlength="20"
-          />
+          >
+            <template #prefix>
+              <img src="/login.png" alt="工号" class="w-16 h-16" />
+            </template>
+          </n-input>
         </div>
         <div mt-30>
           <n-input
@@ -31,7 +35,11 @@
             placeholder="123456"
             :maxlength="20"
             @keypress.enter="handleLogin"
-          />
+          >
+            <template #prefix>
+              <img src="/login.png" alt="密码" class="w-16 h-16" />
+            </template>
+          </n-input>
         </div>
 
         <div mt-20>

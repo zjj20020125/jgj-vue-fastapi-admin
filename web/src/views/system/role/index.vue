@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import { h, onMounted, ref, resolveDirective, withDirectives } from 'vue'
 import {
   NButton,
@@ -261,7 +261,7 @@ async function updateRoleAuthorized() {
           <NInput
             v-model:value="queryItems.role_name"
             clearable
-            type="text"
+            link
             placeholder="请输入角色名"
             @keypress.enter="$table?.handleSearch()"
           />
@@ -306,7 +306,7 @@ async function updateRoleAuthorized() {
           <NGi span="8">
             <NInput
               v-model:value="pattern"
-              type="text"
+              link
               placeholder="筛选"
               style="flex-grow: 1"
             ></NInput>
@@ -361,3 +361,4 @@ async function updateRoleAuthorized() {
     </NDrawer>
   </CommonPage>
 </template>
+

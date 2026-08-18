@@ -1,6 +1,6 @@
-<script setup>
+﻿<script setup>
 import { h, onMounted, ref, resolveDirective, withDirectives } from 'vue'
-import { NButton, NForm, NFormItem, NInput, NInputNumber, NPopconfirm, NTreeSelect } from 'naive-ui'
+import { NButton, NForm, NFormItem, NInput, NInputNumber, NPopconfirm, NTreeSelect, NSpace, NCheckbox, NModal } from 'naive-ui'
 
 import CommonPage from '@/components/page/CommonPage.vue'
 import QueryBarItem from '@/components/query-bar/QueryBarItem.vue'
@@ -10,7 +10,6 @@ import TheIcon from '@/components/icon/TheIcon.vue'
 
 import { renderIcon } from '@/utils'
 import { useCRUD } from '@/composables'
-// import { loginTypeMap, loginTypeOptions } from '@/constant/data'
 import api from '@/api'
 
 defineOptions({ name: '部门管理' })
@@ -41,10 +40,56 @@ const {
 const deptOption = ref([])
 const isDisabled = ref(false)
 
+const permissionModalVisible = ref(false)
+const permissionModalLoading = ref(false)
+const permissionModalDeptId = ref(null)
+const permissionModalDeptName = ref('')
+const allRoles = ref([])
+const selectedRoleIds = ref([])
+
 onMounted(() => {
   $table.value?.handleSearch()
   api.getDepts().then((res) => (deptOption.value = res.data))
 })
+
+async function openPermissionModal(row) {
+  permissionModalDeptId.value = row.id
+  permissionModalDeptName.value = row.name
+  permissionModalVisible.value = true
+  
+  try {
+    const rolesRes = await api.getAllRoles()
+    allRoles.value = rolesRes.data
+    
+    const permissionsRes = await api.getDeptPermissions({ dept_id: row.id })
+    selectedRoleIds.value = permissionsRes.data.map(r => r.id)
+  } catch (error) {
+    console.error('获取权限信息失败:', error)
+  }
+}
+
+async function savePermission() {
+  permissionModalLoading.value = true
+  try {
+    await api.assignDeptPermissions({ dept_id: permissionModalDeptId.value }, selectedRoleIds.value)
+    $message.success('权限分配成功')
+    permissionModalVisible.value = false
+  } catch (error) {
+    console.error('分配权限失败:', error)
+    $message.error('权限分配失败')
+  } finally {
+    permissionModalLoading.value = false
+  }
+}
+
+function toggleRole(roleId) {
+  const index = selectedRoleIds.value.indexOf(roleId)
+  if (index > -1) {
+    selectedRoleIds.value.splice(index, 1)
+  } else {
+    selectedRoleIds.value.push(roleId)
+  }
+}
 
 const deptRules = {
   name: [
@@ -134,6 +179,22 @@ const columns = [
             default: () => h('div', {}, '确定删除该部门吗?'),
           }
         ),
+        withDirectives(
+          h(
+            NButton,
+            {
+              size: 'small',
+              type: 'info',
+              style: 'margin-left: 8px;',
+              onClick: () => openPermissionModal(row),
+            },
+            {
+              default: () => '权限管理',
+              icon: renderIcon('material-symbols:shield-outline', { size: 16 }),
+            }
+          ),
+          [[vPermission, 'post/api/v1/dept/permissions']]
+        ),
       ]
     },
   },
@@ -167,7 +228,7 @@ const columns = [
           <NInput
             v-model:value="queryItems.name"
             clearable
-            type="text"
+            link
             placeholder="请输入部门名称"
             @keypress.enter="$table?.handleSearch()"
           />
@@ -213,5 +274,39 @@ const columns = [
         </NFormItem>
       </NForm>
     </CrudModal>
+
+    <!-- 权限管理弹窗 -->
+    <NModal
+      v-model:show="permissionModalVisible"
+      :title="`${permissionModalDeptName} - 权限管理`"
+      preset="dialog"
+      :width="500"
+      :loading="permissionModalLoading"
+    >
+      <div>
+        <NForm label-placement="left" label-align="left" :label-width="80">
+          <NFormItem label="可选角色">
+            <NSpace vertical>
+              <NCheckbox
+                v-for="role in allRoles"
+                :key="role.id"
+                :checked="selectedRoleIds.includes(role.id)"
+                :value="role.id"
+                @click="toggleRole(role.id)"
+              >
+                {{ role.name }}
+              </NCheckbox>
+            </NSpace>
+          </NFormItem>
+        </NForm>
+      </div>
+      <template #footer>
+        <NSpace>
+          <NButton @click="permissionModalVisible = false">取消</NButton>
+          <NButton type="primary" @click="savePermission">保存</NButton>
+        </NSpace>
+      </template>
+    </NModal>
   </CommonPage>
 </template>
+

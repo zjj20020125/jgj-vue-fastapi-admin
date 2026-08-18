@@ -14,3 +14,56 @@ db.sqlite3-wal
 
 .DS_Store
 ._.DS_Store
+node_modules/
+
+# 环境变量（包含敏感信息）
+web/.env
+
+# 临时脚本与调试文件
+_tmp_*.py
+check_*.py
+test_*.py
+fix_*.py
+read_excel.py
+import_config_template.json
+menu_full.json
+*.bat
+update_production_menu.py
+ppt.py
+*.sql
+add_id_column.sql
+create_quality_issue_tables.sql
+
+# 本地临时数据库
+database.db
+data.db
+
+# 本地日志与输出
+error.log
+output.log
+
+# 本地 PDF 测试文件
+compressed_test.pdf
+encrypted_test.pdf
+merged.pdf
+watermark_test.pdf
+test.pdf
+
+# 上传目录（用户生成内容）
+uploads/
+
+# Trae 配置
+.trae/
+
+# 临时生成文件
+test_page1.png
+AI下的我们_青年思想交流会.pptx
+
+# 项目根目录下多余的临时依赖文件
+/package-lock.json
+/package.json
+/pnpm-lock.yaml
+
+# 前端临时放置的 HTML 文件（正式文件在 web/public/oa/）
+web/src/views/oa/gangou-piecework.html
+web/src/views/oa/index.html

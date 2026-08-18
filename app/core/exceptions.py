@@ -6,6 +6,7 @@ from fastapi.exceptions import (
 from fastapi.requests import Request
 from fastapi.responses import JSONResponse
 from tortoise.exceptions import DoesNotExist, IntegrityError
+import traceback
 
 
 class SettingNotFound(Exception):
@@ -40,4 +41,13 @@ async def RequestValidationHandle(_: Request, exc: RequestValidationError) -> JS
 
 async def ResponseValidationHandle(_: Request, exc: ResponseValidationError) -> JSONResponse:
     content = dict(code=500, msg=f"ResponseValidationError, {exc}")
+    return JSONResponse(content=content, status_code=500)
+
+
+async def GenericExceptionHandle(req: Request, exc: Exception) -> JSONResponse:
+    content = dict(
+        code=500,
+        msg=f"Internal Server Error: {str(exc)}",
+        detail=traceback.format_exc()
+    )
     return JSONResponse(content=content, status_code=500)

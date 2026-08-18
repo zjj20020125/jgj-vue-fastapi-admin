@@ -6,8 +6,8 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     VERSION: str = "0.1.0"
-    APP_TITLE: str = "结构件经营管理平台"
-    PROJECT_NAME: str = "结构件经营管理平台"
+    APP_TITLE: str = "结构件数字化管理舱"
+    PROJECT_NAME: str = "结构件数字化管理舱"
     APP_DESCRIPTION: str = "Description"
 
     CORS_ORIGINS: typing.List = ["*"]
@@ -34,6 +34,7 @@ class Settings(BaseSettings):
                     "user": "root",  # Database username
                     "password": "zjj520111314",  # Database password
                     "database": "fastapi_admin",  # Database name
+                    "charset": "utf8mb4",
                 },
             },
             # SQLite configuration

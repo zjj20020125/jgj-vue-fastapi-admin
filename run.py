@@ -10,4 +10,4 @@ if __name__ == "__main__":
     ] = '%(asctime)s - %(levelname)s - %(client_addr)s - "%(request_line)s" %(status_code)s'
     LOGGING_CONFIG["formatters"]["access"]["datefmt"] = "%Y-%m-%d %H:%M:%S"
 
-    uvicorn.run("app:app", host="0.0.0.0", port=8002, reload=False, log_config=LOGGING_CONFIG)  # 改为端口8002以避免冲突
+    uvicorn.run("app:app", host="0.0.0.0", port=8002, reload=True)

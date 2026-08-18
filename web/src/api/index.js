@@ -1,5 +1,9 @@
 import { request } from '@/utils'
 import projectApi from './project'
+import feedbackApi from './feedback'
+import quotationApi from './quotation'
+
+export { projectApi, feedbackApi, quotationApi }
 
 export default {
   login: (data) => request.post('/base/access_token', data, { noNeedToken: true }),
@@ -15,6 +19,8 @@ export default {
   updateUser: (data = {}) => request.post('/user/update', data),
   deleteUser: (params = {}) => request.delete(`/user/delete`, { params }),
   resetPassword: (data = {}) => request.post(`/user/reset_password`, data),
+  getUserFilterOptions: () => request.get('/user/filter_options'),
+  getUserKanban: () => request.get('/user/kanban'),
   // role
   getRoleList: (params = {}) => request.get('/role/list', { params }),
   createRole: (data = {}) => request.post('/role/create', data),
@@ -38,6 +44,9 @@ export default {
   createDept: (data = {}) => request.post('/dept/create', data),
   updateDept: (data = {}) => request.post('/dept/update', data),
   deleteDept: (params = {}) => request.delete('/dept/delete', { params }),
+  getDeptPermissions: (params = {}) => request.get('/dept/permissions', { params }),
+  assignDeptPermissions: (params = {}, data = {}) => request.post('/dept/permissions', data, { params }),
+  getAllRoles: () => request.get('/dept/all-roles'),
   // auditlog
   getAuditLogList: (params = {}) => request.get('/auditlog/list', { params }),
   // project

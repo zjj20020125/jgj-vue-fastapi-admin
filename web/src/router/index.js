@@ -29,29 +29,70 @@ export async function resetRouter() {
 
 export async function addDynamicRoutes() {
   const token = getToken()
+  console.log('开始加载动态路由，token存在:', !!token)
 
   // 没有token情况
   if (isNullOrWhitespace(token)) {
+    console.warn('未检测到token，添加空路由')
     router.addRoute(EMPTY_ROUTE)
     return
   }
+  
   // 有token的情况
   const userStore = useUserStore()
   const permissionStore = usePermissionStore()
+  
   try {
-    !userStore.userId && (await userStore.getUserInfo())
+    console.log('获取用户信息...')
+    if (!userStore.userId) {
+      const userInfoResult = await userStore.getUserInfo()
+      // 如果获取用户信息失败且是认证错误，直接返回
+      if (userInfoResult && userInfoResult.code === 401) {
+        console.warn('用户信息获取失败，认证错误')
+        return
+      }
+    }
+    
+    console.log('生成路由配置...')
     const accessRoutes = await permissionStore.generateRoutes()
+    
+    console.log('获取API权限...')
     await permissionStore.getAccessApis()
+    
+    console.log('添加路由到路由器...')
     accessRoutes.forEach((route) => {
-      !router.hasRoute(route.name) && router.addRoute(route)
+      if (!router.hasRoute(route.name)) {
+        router.addRoute(route)
+        console.log('已添加路由:', route.name)
+      }
     })
-    router.hasRoute(EMPTY_ROUTE.name) && router.removeRoute(EMPTY_ROUTE.name)
+    
+    if (router.hasRoute(EMPTY_ROUTE.name)) {
+      router.removeRoute(EMPTY_ROUTE.name)
+      console.log('移除空路由')
+    }
+    
     router.addRoute(NOT_FOUND_ROUTE)
+    console.log('动态路由加载完成')
   } catch (error) {
-    console.error('动态路由加载失败', error)
-    const userStore = useUserStore()
-    await userStore.logout()
-    throw error // 抛出错误，让调用方处理
+    console.error('动态路由加载失败:', error)
+    console.error('错误详情:', {
+      message: error.message,
+      code: error.code,
+      stack: error.stack
+    })
+    
+    // 只有在确实是认证问题时才登出
+    if (error.code === 401) {
+      console.warn('认证失败，执行登出')
+      await userStore.logout()
+      return // 不抛出错误，避免影响应用启动
+    }
+    
+    // 对于其他错误，添加基础路由确保应用可以正常使用
+    router.addRoute(NOT_FOUND_ROUTE)
+    console.warn('路由加载出现非认证错误，已添加基础路由')
+    // 不抛出错误，让应用继续运行
   }
 }
 

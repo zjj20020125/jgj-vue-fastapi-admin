@@ -1,21 +1,18 @@
-<script setup>
-import { h, onMounted, ref, resolveDirective, withDirectives } from 'vue'
+﻿<script setup>
+import { h, onMounted, ref, resolveDirective, withDirectives, computed } from 'vue'
 import {
   NButton,
   NCheckbox,
   NCheckboxGroup,
   NForm,
   NFormItem,
-  NImage,
   NInput,
   NSpace,
   NSwitch,
   NTag,
   NPopconfirm,
   NLayout,
-  NLayoutSider,
   NLayoutContent,
-  NTreeSelect,
 } from 'naive-ui'
 
 import CommonPage from '@/components/page/CommonPage.vue'
@@ -25,7 +22,6 @@ import CrudTable from '@/components/table/CrudTable.vue'
 
 import { formatDate, renderIcon } from '@/utils'
 import { useCRUD } from '@/composables'
-// import { loginTypeMap, loginTypeOptions } from '@/constant/data'
 import api from '@/api'
 import TheIcon from '@/components/icon/TheIcon.vue'
 import { useUserStore } from '@/store'
@@ -57,34 +53,114 @@ const {
 })
 
 const roleOption = ref([])
-const deptOption = ref([])
-
-onMounted(() => {
-  $table.value?.handleSearch()
-  api.getRoleList({ page: 1, page_size: 9999 }).then((res) => (roleOption.value = res.data))
-  api.getDepts().then((res) => (deptOption.value = res.data))
+const filterOptions = ref({
+  departments: [],
+  positions: [],
+  emp_numbers: [],
+  names: [],
+  roles: [],
 })
 
-const columns = [
+async function loadFilterOptions() {
+  try {
+    const { data } = await api.getUserFilterOptions()
+    filterOptions.value = {
+      departments: data.departments || [],
+      positions: data.positions || [],
+      emp_numbers: data.emp_numbers || [],
+      names: data.names || [],
+      roles: data.roles || [],
+    }
+  } catch (error) {
+    console.error('加载筛选选项失败:', error)
+  }
+}
+
+// 格式化手机号，只显示前三位和后四位
+function formatPhone(phone) {
+  if (!phone) return '-'
+  const str = String(phone)
+  if (str.length <= 7) return str
+  return str.substring(0, 3) + '****' + str.substring(str.length - 4)
+}
+
+// 安全获取筛选选项
+function getFilterOptions(arr) {
+  return (arr || []).map(opt => ({ label: opt, value: opt }))
+}
+
+onMounted(async () => {
+  await loadFilterOptions()
+  await $table.value?.handleSearch()
+  api.getRoleList({ page: 1, page_size: 9999 }).then((res) => (roleOption.value = res.data))
+})
+
+const columns = computed(() => [
   {
-    title: '名称',
-    key: 'username',
-    width: 60,
+    title: '员工编号',
+    key: 'emp_number',
+    width: 120,
     align: 'center',
     ellipsis: { tooltip: true },
+    filterOptions: getFilterOptions(filterOptions.value.emp_numbers),
+    filter: true,
+    multiple: true,
+  },
+  {
+    title: '姓名',
+    key: 'name',
+    width: 100,
+    align: 'center',
+    ellipsis: { tooltip: true },
+    filterOptions: getFilterOptions(filterOptions.value.names),
+    filter: true,
+    multiple: true,
+  },
+  {
+    title: '部门',
+    key: 'department',
+    align: 'center',
+    width: 120,
+    ellipsis: { tooltip: true },
+    filterOptions: getFilterOptions(filterOptions.value.departments),
+    filter: true,
+    multiple: true,
+  },
+  {
+    title: '职位',
+    key: 'position',
+    align: 'center',
+    width: 120,
+    ellipsis: { tooltip: true },
+    filterOptions: getFilterOptions(filterOptions.value.positions),
+    filter: true,
+    multiple: true,
   },
   {
     title: '邮箱',
     key: 'email',
-    width: 60,
+    width: 160,
     align: 'center',
     ellipsis: { tooltip: true },
   },
   {
+    title: '手机号',
+    key: 'phone',
+    width: 120,
+    align: 'center',
+    ellipsis: { tooltip: false },
+    render(row) {
+      return h('span', {}, formatPhone(row.phone))
+    },
+  },
+  {
     title: '用户角色',
     key: 'role',
-    width: 60,
+    width: 120,
     align: 'center',
+    filterOptions: getFilterOptions(filterOptions.value.roles),
+    filter: true,
+    multiple: true,
     render(row) {
       const roles = row.roles ?? []
       const group = []
@@ -96,30 +172,10 @@ const columns = [
     },
   },
   {
-    title: '部门',
-    key: 'dept.name',
-    align: 'center',
-    width: 40,
-    ellipsis: { tooltip: true },
-  },
-  {
-    title: '超级用户',
-    key: 'is_superuser',
-    align: 'center',
-    width: 40,
-    render(row) {
-      return h(
-        NTag,
-        { type: 'info', style: { margin: '2px 3px' } },
-        { default: () => (row.is_superuser ? '是' : '否') }
-      )
-    },
-  },
-  {
     title: '上次登录时间',
     key: 'last_login',
     align: 'center',
-    width: 80,
+    width: 140,
     ellipsis: { tooltip: true },
     render(row) {
       return h(
@@ -135,7 +191,7 @@ const columns = [
   {
     title: '禁用',
     key: 'is_active',
-    width: 50,
+    width: 80,
     align: 'center',
     render(row) {
       return h(NSwitch, {
@@ -152,7 +208,7 @@ const columns = [
   {
     title: '操作',
     key: 'actions',
-    width: 80,
+    width: 160,
     align: 'center',
     fixed: 'right',
     render(row) {
@@ -166,9 +222,7 @@ const columns = [
               style: 'margin-right: 8px;',
               onClick: () => {
                 handleEdit(row)
-                modalForm.value.dept_id = row.dept?.id
                 modalForm.value.role_ids = row.roles.map((e) => (e = e.id))
-                delete modalForm.value.dept
               },
             },
             {
@@ -204,16 +258,16 @@ const columns = [
             default: () => h('div', {}, '确定删除该用户吗?'),
           }
         ),
-        !row.is_superuser && h(
+        h(
           NPopconfirm,
           {
             onPositiveClick: async () => {
               try {
-                await api.resetPassword({ user_id: row.id });
-                $message.success('密码已成功重置为123456');
-                await $table.value?.handleSearch();
+                await api.resetPassword({ user_id: row.id })
+                $message.success('密码已成功重置为123456')
+                await $table.value?.handleSearch()
               } catch (error) {
-                $message.error('重置密码失败: ' + error.message);
+                $message.error('重置密码失败: ' + error.message)
               }
             },
             onNegativeClick: () => {},
@@ -241,7 +295,7 @@ const columns = [
       ]
     },
   },
-]
+])
 
 // 修改用户禁用状态
 async function handleUpdateDisable(row) {
@@ -259,42 +313,22 @@ async function handleUpdateDisable(row) {
     role_ids.push(e.id)
   })
   row.role_ids = role_ids
-  row.dept_id = row.dept?.id
   try {
     await api.updateUser(row)
     $message?.success(row.is_active ? '已取消禁用该用户' : '已禁用该用户')
     $table.value?.handleSearch()
   } catch (err) {
-    // 有异常恢复原来的状态
     row.is_active = row.is_active === false ? true : false
   } finally {
     row.publishing = false
   }
 }
 
-let lastClickedNodeId = null
-
-const nodeProps = ({ option }) => {
-  return {
-    onClick() {
-      if (lastClickedNodeId === option.id) {
-        $table.value?.handleSearch()
-        lastClickedNodeId = null
-      } else {
-        api.getUserList({ dept_id: option.id }).then((res) => {
-          $table.value.tableData = res.data
-          lastClickedNodeId = option.id
-        })
-      }
-    },
-  }
-}
-
 const validateAddUser = {
-  username: [
+  name: [
     {
       required: true,
-      message: '请输入名称',
+      message: '请输入姓名',
       trigger: ['input', 'blur'],
     },
   ],
@@ -340,7 +374,7 @@ const validateAddUser = {
       },
     },
   ],
-  roles: [
+  role_ids: [
     {
       type: 'array',
       required: true,
@@ -352,26 +386,7 @@ const validateAddUser = {
 </script>
 
 <template>
-  <NLayout has-sider wh-full>
-    <NLayoutSider
-      bordered
-      content-style="padding: 24px;"
-      :collapsed-width="0"
-      :width="240"
-      show-trigger="arrow-circle"
-    >
-      <h1>部门列表</h1>
-      <br />
-      <NTree
-        block-line
-        :data="deptOption"
-        key-field="id"
-        label-field="name"
-        default-expand-all
-        :node-props="nodeProps"
-      >
-      </NTree>
-    </NLayoutSider>
+  <NLayout wh-full>
     <NLayoutContent>
       <CommonPage show-footer title="用户列表">
         <template #action>
@@ -385,23 +400,33 @@ const validateAddUser = {
           v-model:query-items="queryItems"
           :columns="columns"
           :get-data="api.getUserList"
+          filter-mode="and"
         >
           <template #queryBar>
-            <QueryBarItem label="名称" :label-width="40">
+            <QueryBarItem label="姓名" :label-width="40">
               <NInput
-                v-model:value="queryItems.username"
+                v-model:value="queryItems.name"
                 clearable
-                type="text"
-                placeholder="请输入用户名称"
+                link
+                placeholder="请输入姓名"
                 @keypress.enter="$table?.handleSearch()"
               />
             </QueryBarItem>
-            <QueryBarItem label="邮箱" :label-width="40">
+            <QueryBarItem label="工号" :label-width="40">
               <NInput
-                v-model:value="queryItems.email"
+                v-model:value="queryItems.emp_number"
                 clearable
-                type="text"
-                placeholder="请输入邮箱"
+                link
+                placeholder="请输入员工编号"
+                @keypress.enter="$table?.handleSearch()"
+              />
+            </QueryBarItem>
+            <QueryBarItem label="部门" :label-width="40">
+              <NInput
+                v-model:value="queryItems.department"
+                clearable
+                link
+                placeholder="请输入部门"
                 @keypress.enter="$table?.handleSearch()"
               />
             </QueryBarItem>
@@ -423,11 +448,23 @@ const validateAddUser = {
             :model="modalForm"
             :rules="validateAddUser"
           >
-            <NFormItem label="用户名称" path="username">
-              <NInput v-model:value="modalForm.username" clearable placeholder="请输入用户名称" />
+            <NFormItem label="姓名" path="name">
+              <NInput v-model:value="modalForm.name" clearable placeholder="请输入姓名" />
+            </NFormItem>
+            <NFormItem label="员工编号" path="emp_number">
+              <NInput v-model:value="modalForm.emp_number" clearable placeholder="请输入员工编号" />
             </NFormItem>
             <NFormItem label="邮箱" path="email">
               <NInput v-model:value="modalForm.email" clearable placeholder="请输入邮箱" />
+            </NFormItem>
+            <NFormItem label="手机号" path="phone">
+              <NInput v-model:value="modalForm.phone" clearable placeholder="请输入手机号" />
+            </NFormItem>
+            <NFormItem label="部门" path="department">
+              <NInput v-model:value="modalForm.department" clearable placeholder="请输入部门" />
+            </NFormItem>
+            <NFormItem label="职位" path="position">
+              <NInput v-model:value="modalForm.position" clearable placeholder="请输入职位" />
             </NFormItem>
             <NFormItem v-if="modalAction === 'add'" label="密码" path="password">
               <NInput
@@ -459,14 +496,6 @@ const validateAddUser = {
                 </NSpace>
               </NCheckboxGroup>
             </NFormItem>
-            <NFormItem label="超级用户" path="is_superuser">
-              <NSwitch
-                v-model:value="modalForm.is_superuser"
-                size="small"
-                :checked-value="true"
-                :unchecked-value="false"
-              ></NSwitch>
-            </NFormItem>
             <NFormItem label="禁用" path="is_active">
               <NSwitch
                 v-model:value="modalForm.is_active"
@@ -475,17 +504,6 @@ const validateAddUser = {
                 :default-value="true"
               />
             </NFormItem>
-            <NFormItem label="部门" path="dept_id">
-              <NTreeSelect
-                v-model:value="modalForm.dept_id"
-                :options="deptOption"
-                key-field="id"
-                label-field="name"
-                placeholder="请选择部门"
-                clearable
-                default-expand-all
-              ></NTreeSelect>
-            </NFormItem>
           </NForm>
         </CrudModal>
       </CommonPage>
@@ -493,3 +511,4 @@ const validateAddUser = {
   </NLayout>
   <!-- 业务页面 -->
 </template>
+

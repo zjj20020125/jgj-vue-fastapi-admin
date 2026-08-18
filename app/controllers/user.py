@@ -1,10 +1,10 @@
 from datetime import datetime
-from typing import List, Optional
+from typing import List, Optional, Union
 
 from fastapi.exceptions import HTTPException
 
 from app.core.crud import CRUDBase
-from app.models.admin import User
+from app.models.admin import User, Users
 from app.schemas.login import CredentialsSchema
 from app.schemas.users import UserCreate, UserUpdate
 from app.utils.password import get_password_hash, verify_password
@@ -32,22 +32,39 @@ class UserController(CRUDBase[User, UserCreate, UserUpdate]):
         user.last_login = datetime.now()
         await user.save()
 
-    async def authenticate(self, credentials: CredentialsSchema) -> Optional["User"]:
-        try:
-            user = await self.model.filter(username=credentials.username).first()
-            if not user:
-                raise HTTPException(status_code=400, detail="无效的用户名")
-            verified = verify_password(credentials.password, user.password)
-            if not verified:
-                raise HTTPException(status_code=400, detail="密码错误!")
-            if not user.is_active:
-                raise HTTPException(status_code=400, detail="用户已被禁用")
-            return user
-        except Exception as e:
-            # 记录异常以便调试
-            from app.log import logger
-            logger.error(f"Authentication error: {str(e)}")
-            raise
+    async def authenticate(self, credentials: CredentialsSchema) -> Union[User, Users, None]:
+            """
+            用户认证：先尝试从 user 表（管理员）登录，失败则尝试从 users 表（普通员工）登录
+            """
+            try:
+                # 1. 首先尝试从 user 表（管理员账户）验证
+                admin_user = await self.model.filter(username=credentials.username).first()
+                if admin_user:
+                    verified = verify_password(credentials.password, admin_user.password)
+                    if verified:
+                        if not admin_user.is_active:
+                            raise HTTPException(status_code=400, detail="用户已被禁用")
+                        return admin_user
+                
+                # 2. 如果管理员表没有找到，尝试从 users 表（普通员工）验证
+                from app.controllers.users import users_controller
+                employee_user = await users_controller.get_by_username(credentials.username)
+                if employee_user:
+                    verified = verify_password(credentials.password, employee_user.password_hash)
+                    if verified:
+                        if not employee_user.is_active:
+                            raise HTTPException(status_code=400, detail="用户已被禁用")
+                        return employee_user
+                
+                # 3. 都没找到，返回错误
+                raise HTTPException(status_code=400, detail="无效的用户名或密码")
+                
+            except HTTPException:
+                raise
+            except Exception as e:
+                from app.log import logger
+                logger.error(f"Authentication error: {str(e)}")
+                raise HTTPException(status_code=400, detail="登录失败，请重试")
 
     async def update_roles(self, user: User, role_ids: List[int]) -> None:
         await user.roles.clear()
