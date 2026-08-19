@@ -130,6 +130,32 @@
           <n-spin size="medium" />
         </div>
       </n-card>
+
+      <!-- 系统功能导览 -->
+      <n-card size="small" :segmented="true" mt-15 rounded-10>
+        <template #header>
+          <div flex items-center gap-8>
+            <span text-16>📋</span>
+            <span text-15 font-semibold>系统功能导览</span>
+          </div>
+        </template>
+        <div class="intro-grid">
+          <div
+            v-for="mod in systemModules"
+            :key="mod.name"
+            class="intro-module-card"
+            :style="{ '--mod-color': mod.color }"
+          >
+            <div class="intro-module-header">
+              <span class="intro-module-icon">{{ mod.icon }}</span>
+              <span class="intro-module-name">{{ mod.name }}</span>
+            </div>
+            <div class="intro-module-functions">
+              <span v-for="fn in mod.functions" :key="fn" class="intro-fn-tag">{{ fn }}</span>
+            </div>
+          </div>
+        </div>
+      </n-card>
     </div>
   </AppPage>
 </template>
@@ -244,6 +270,52 @@ const handleMoreProjects = () => {
 onMounted(() => {
   fetchWorkbenchData()
 })
+
+// 系统功能导览数据（仅显示当前可见菜单）
+const systemModules = ref([
+  {
+    name: '系统管理',
+    icon: '⚙️',
+    color: '#6366f1',
+    functions: ['用户管理', '角色管理', '用户看板', '菜单管理', 'API管理', '部门管理', '审计日志'],
+  },
+  {
+    name: '工艺管理',
+    icon: '🔧',
+    color: '#8b5cf6',
+    functions: ['变更管理', '新制项目总览'],
+  },
+  {
+    name: '质量管理',
+    icon: '✅',
+    color: '#ef4444',
+    functions: ['NCR总览', '客户反馈'],
+  },
+  {
+    name: '经营管理',
+    icon: '📊',
+    color: '#f59e0b',
+    functions: ['办公文档处理工具', '人力资源', '计件工资', '荣誉管理', '办公设备', '多技能管理', '工时核定'],
+  },
+  {
+    name: '财务管理',
+    icon: '💰',
+    color: '#10b981',
+    functions: ['双流一致管理'],
+  },
+  {
+    name: '营销管理',
+    icon: '📈',
+    color: '#3b82f6',
+    functions: ['报价管理'],
+  },
+  {
+    name: '制造管理',
+    icon: '🏭',
+    color: '#64748b',
+    functions: ['重点项目', 'A类物料仓储预警', '生产设备', 'AGV管理'],
+  },
+])
 </script>
 
 <style scoped>
@@ -296,5 +368,58 @@ onMounted(() => {
 .meta-item {
   font-size: 12px;
   color: #6b7280;
+}
+
+/* 系统功能导览 */
+.intro-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.intro-module-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: #fff;
+  transition: all 0.2s ease;
+  border-left: 4px solid var(--mod-color, #6366f1);
+}
+
+.intro-module-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.intro-module-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.intro-module-icon {
+  font-size: 20px;
+}
+
+.intro-module-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.intro-module-functions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.intro-fn-tag {
+  font-size: 12px;
+  color: #4b5563;
+  background: #f3f4f6;
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
 }
 </style>

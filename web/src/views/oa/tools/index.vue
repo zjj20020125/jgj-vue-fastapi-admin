@@ -77,6 +77,15 @@
             <h3 class="tool-title">PDF 元数据编辑</h3>
             <p class="tool-desc">查看/修改标题、作者、主题等元数据</p>
           </div>
+
+          <!-- 工具卡片: 图纸识别拆分 -->
+          <div class="tool-card" @click="openTool('pdf-splitter')">
+            <div class="tool-icon bg-cyan-500">
+              <TheIcon icon="carbon:crop" :size="48" />
+            </div>
+            <h3 class="tool-title">图纸识别拆分</h3>
+            <p class="tool-desc">智能识别图纸边界，自动拆分多图 PDF</p>
+          </div>
         </div>
 
         <!-- Word 工具类 -->
@@ -227,6 +236,7 @@ const openTool = (toolType) => {
     'pdf-extract-images': '/oa/tools/pdf-extract-images',
     'pdf-rotate': '/oa/tools/pdf-rotate',
     'pdf-metadata': '/oa/tools/pdf-metadata',
+    'pdf-splitter': 'http://172.16.33.192:3000/pdf-splitter',
     'word-convert': '/oa/tools/word-convert',
     'word-diff': '/oa/tools/word-diff',
     'word-merge': '/oa/tools/word-merge',
@@ -244,8 +254,14 @@ const openTool = (toolType) => {
   console.log('路由映射:', toolRoutes[toolType])
   
   if (toolRoutes[toolType]) {
-    console.log('准备跳转到:', toolRoutes[toolType])
-    router.push(toolRoutes[toolType]).then(() => {
+    const target = toolRoutes[toolType]
+    // 外部链接用 window.open 在新窗口打开
+    if (target.startsWith('http://') || target.startsWith('https://')) {
+      window.open(target, '_blank')
+      return
+    }
+    console.log('准备跳转到:', target)
+    router.push(target).then(() => {
       console.log('跳转成功')
     }).catch(err => {
       console.error('跳转失败:', err)

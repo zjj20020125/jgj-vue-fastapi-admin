@@ -33,96 +33,146 @@
       </div>
     </div>
 
-    <div class="overview-section">
+    <div class="insight-section">
       <div class="section-title-row">
         <div class="section-title-wrapper">
-          <component :is="overviewIcon" class="section-icon" />
-          <h2 class="section-title">{{ selectedSection }} - 统计概览</h2>
+          <component :is="chartsIcon" class="section-icon" />
+          <h2 class="section-title">管理洞察 - {{ selectedSection }}关键指标</h2>
         </div>
-        <NButton type="primary" @click="showImportModal = true" size="small">
+        <NButton type="primary" @click="showImportModal = true" size="tiny">
           <template #icon>
             <NIcon><CloudUploadOutline /></NIcon>
           </template>
-          导入异常数据
+          导入数据
         </NButton>
       </div>
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-icon error-bg">
-            <component :is="statIcons.total" />
+
+      <div class="insight-stats-grid">
+        <div class="insight-stat-card insight-stat--danger">
+          <div class="insight-stat-icon">
+            <component :is="Warning" />
           </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ currentSectionStats.total }}</div>
-            <div class="stat-label">异常总数</div>
-          </div>
-          <div class="stat-trend">
-            <component :is="currentSectionStats.total > 0 ? TrendCharts : Minus" class="trend-icon" />
-            <span class="trend-text">全部</span>
+          <div class="insight-stat-body">
+            <div class="insight-stat-value">{{ formatNumber(insightMetrics.totalRecords) }}</div>
+            <div class="insight-stat-label">异常总数</div>
+            <div class="insight-stat-hint">全部异常记录</div>
           </div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon warning-bg">
-            <component :is="statIcons.pending" />
+
+        <div class="insight-stat-card insight-stat--warning">
+          <div class="insight-stat-icon">
+            <component :is="ShoppingCart" />
           </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ currentSectionStats.pending }}</div>
-            <div class="stat-label">待处理</div>
-          </div>
-          <div class="stat-trend">
-            <component :is="currentSectionStats.pending > 0 ? Warning : Minus" class="trend-icon" />
-            <span class="trend-text">{{ getPendingPercentSection }}%</span>
+          <div class="insight-stat-body">
+            <div class="insight-stat-value">{{ insightMetrics.affectedMaterials }}</div>
+            <div class="insight-stat-label">涉及物料种类</div>
+            <div class="insight-stat-hint">不同物料编码数</div>
           </div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon info-bg">
-            <component :is="statIcons.processing" />
+
+        <div class="insight-stat-card insight-stat--info">
+          <div class="insight-stat-icon">
+            <component :is="FolderOpened" />
           </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ currentSectionStats.processing }}</div>
-            <div class="stat-label">处理中</div>
-          </div>
-          <div class="stat-trend">
-            <component :is="Refresh" class="trend-icon" />
-            <span class="trend-text">{{ getProcessingPercentSection }}%</span>
+          <div class="insight-stat-body">
+            <div class="insight-stat-value">{{ insightMetrics.affectedProjects }}</div>
+            <div class="insight-stat-label">涉及项目数</div>
+            <div class="insight-stat-hint">不同项目号数</div>
           </div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon success-bg">
-            <component :is="statIcons.closed" />
+
+        <div class="insight-stat-card insight-stat--primary">
+          <div class="insight-stat-icon">
+            <component :is="Document" />
           </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ currentSectionStats.closed }}</div>
-            <div class="stat-label">已闭环</div>
-          </div>
-          <div class="stat-trend">
-            <component :is="CircleCheck" class="trend-icon" />
-            <span class="trend-text">{{ getClosedPercentSection }}%</span>
+          <div class="insight-stat-body">
+            <div class="insight-stat-value">{{ insightMetrics.affectedOrders }}</div>
+            <div class="insight-stat-label">涉及单据数</div>
+            <div class="insight-stat-hint">不同单据编号数</div>
           </div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon danger-bg">
-            <component :is="statIcons.urgent" />
+
+        <div class="insight-stat-card insight-stat--success">
+          <div class="insight-stat-icon">
+            <component :is="House" />
           </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ currentSectionStats.urgent }}</div>
-            <div class="stat-label">紧急异常</div>
-          </div>
-          <div class="stat-trend">
-            <component :is="Timer" class="trend-icon" />
-            <span class="trend-text">需优先</span>
+          <div class="insight-stat-body">
+            <div class="insight-stat-value">{{ insightMetrics.affectedCars }}</div>
+            <div class="insight-stat-label">涉及车号数</div>
+            <div class="insight-stat-hint">不同车号数</div>
           </div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon primary-bg">
-            <component :is="statIcons.important" />
+
+        <div class="insight-stat-card insight-stat--error">
+          <div class="insight-stat-icon">
+            <component :is="WarnTriangleFilled" />
           </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ currentSectionStats.important }}</div>
-            <div class="stat-label">重要异常</div>
+          <div class="insight-stat-body">
+            <div class="insight-stat-value">{{ insightMetrics.affectedWorkCenters }}</div>
+            <div class="insight-stat-label">涉及工作中心数</div>
+            <div class="insight-stat-hint">不同工序数</div>
           </div>
-          <div class="stat-trend">
-            <component :is="Star" class="trend-icon" />
-            <span class="trend-text">关注</span>
+        </div>
+      </div>
+
+      <div class="insight-charts-row">
+        <div class="insight-chart-card">
+          <div class="insight-chart-header">
+            <h3 class="insight-chart-title">
+              <component :is="ShoppingCart" class="insight-chart-icon" />
+              异常最多物料 TOP 5
+            </h3>
+            <NTag type="error" size="small" round>重点关注</NTag>
+          </div>
+          <div ref="topMaterialChartRef" class="insight-chart-box"></div>
+        </div>
+
+        <div class="insight-chart-card">
+          <div class="insight-chart-header">
+            <h3 class="insight-chart-title">
+              <component :is="FolderOpened" class="insight-chart-icon" />
+              异常最多项目 TOP 5
+            </h3>
+            <NTag type="warning" size="small" round>集中度分析</NTag>
+          </div>
+          <div ref="topProjectChartRef" class="insight-chart-box"></div>
+        </div>
+
+        <div class="insight-chart-card">
+          <div class="insight-chart-header">
+            <h3 class="insight-chart-title">
+              <component :is="House" class="insight-chart-icon" />
+              异常最多车号 TOP 5
+            </h3>
+            <NTag type="info" size="small" round>瓶颈定位</NTag>
+          </div>
+          <div ref="topWorkCenterChartRef" class="insight-chart-box"></div>
+        </div>
+      </div>
+
+      <div class="insight-alerts-row" v-if="insightAlerts.length > 0">
+        <div class="insight-alerts-header">
+          <component :is="Warning" class="insight-alerts-icon" />
+          <h3 class="insight-alerts-title">管理预警提醒</h3>
+          <NTag type="error" size="small" round>{{ insightAlerts.length }} 条预警</NTag>
+        </div>
+        <div class="insight-alerts-list">
+          <div
+            v-for="(alert, idx) in insightAlerts"
+            :key="idx"
+            class="insight-alert-item"
+            :class="`insight-alert--${alert.level}`"
+          >
+            <div class="insight-alert-icon-wrap">
+              <component :is="alert.icon" />
+            </div>
+            <div class="insight-alert-content">
+              <div class="insight-alert-title">{{ alert.title }}</div>
+              <div class="insight-alert-desc">{{ alert.desc }}</div>
+            </div>
+            <div class="insight-alert-action">
+              <NTag :type="alert.tagType" size="small">{{ alert.tagText }}</NTag>
+            </div>
           </div>
         </div>
       </div>
@@ -358,6 +408,278 @@ const statistics = ref({
   important: 0,
 })
 
+// ===== 管理洞察数据（通用版块） =====
+// 一次性拉取全量数据用于统计分析（避免分页导致统计不完整）
+const insightData = ref([])
+const insightLoading = ref(false)
+const topMaterialChartRef = ref(null)
+const topProjectChartRef = ref(null)
+const topWorkCenterChartRef = ref(null)
+let topMaterialChart = null
+let topProjectChart = null
+let topWorkCenterChart = null
+
+// 数字格式化：千分位
+function formatNumber(val) {
+  if (val === null || val === undefined || isNaN(val)) return '0'
+  return Number(val).toLocaleString('zh-CN')
+}
+
+// 从 row.data 中安全取数值字段
+function safeNum(val) {
+  const n = Number(val)
+  return isNaN(n) ? 0 : n
+}
+
+// 关键洞察指标（基于全部 insightData 计算，通用字段）
+const insightMetrics = computed(() => {
+  const list = insightData.value
+  if (!list || list.length === 0) {
+    return {
+      totalRecords: 0,
+      affectedMaterials: 0,
+      affectedProjects: 0,
+      affectedOrders: 0,
+      affectedCars: 0,
+      affectedWorkCenters: 0,
+    }
+  }
+  const materialSet = new Set()
+  const projectSet = new Set()
+  const orderSet = new Set()
+  const carSet = new Set()
+  const workCenterSet = new Set()
+  list.forEach(row => {
+    const d = row.data || {}
+    if (d['物料编码']) materialSet.add(d['物料编码'])
+    if (d['项目号']) projectSet.add(d['项目号'])
+    if (d['单据编号']) orderSet.add(d['单据编号'])
+    if (d['车号']) carSet.add(d['车号'])
+    const wc = d['工作中心'] || d['工作中心名称']
+    if (wc) workCenterSet.add(wc)
+  })
+  return {
+    totalRecords: list.length,
+    affectedMaterials: materialSet.size,
+    affectedProjects: projectSet.size,
+    affectedOrders: orderSet.size,
+    affectedCars: carSet.size,
+    affectedWorkCenters: workCenterSet.size,
+  }
+})
+
+// TOP 排行数据（通用：按异常条数统计）
+const topMaterials = computed(() => {
+  const list = insightData.value
+  const map = new Map()
+  list.forEach(row => {
+    const d = row.data || {}
+    const code = d['物料编码'] || '未指定'
+    const name = d['物料名称'] || code
+    const existing = map.get(code) || { name, value: 0 }
+    existing.value += 1
+    map.set(code, existing)
+  })
+  return Array.from(map.values()).sort((a, b) => b.value - a.value).slice(0, 5)
+})
+
+const topProjects = computed(() => {
+  const list = insightData.value
+  const map = new Map()
+  list.forEach(row => {
+    const d = row.data || {}
+    const project = d['项目号'] || d['项目名称'] || '未指定'
+    const existing = map.get(project) || { name: project, value: 0 }
+    existing.value += 1
+    map.set(project, existing)
+  })
+  return Array.from(map.values()).sort((a, b) => b.value - a.value).slice(0, 5)
+})
+
+const topCars = computed(() => {
+  const list = insightData.value
+  const map = new Map()
+  list.forEach(row => {
+    const d = row.data || {}
+    const car = d['车号'] || '未指定'
+    const existing = map.get(car) || { name: car, value: 0 }
+    existing.value += 1
+    map.set(car, existing)
+  })
+  return Array.from(map.values()).sort((a, b) => b.value - a.value).slice(0, 5)
+})
+
+// 管理预警提醒生成（通用规则）
+const insightAlerts = computed(() => {
+  const alerts = []
+  const m = insightMetrics.value
+  const list = insightData.value
+  if (!list || list.length === 0) return alerts
+
+  // 1. 异常总量预警
+  if (m.totalRecords >= 1000) {
+    alerts.push({
+      level: m.totalRecords >= 10000 ? 'danger' : 'warning',
+      icon: m.totalRecords >= 10000 ? WarnTriangleFilled : Warning,
+      title: `异常记录达 ${formatNumber(m.totalRecords)} 条`,
+      desc: `数据量较大，建议管理层重点关注此版块异常趋势，协调资源专项排查。`,
+      tagType: m.totalRecords >= 10000 ? 'error' : 'warning',
+      tagText: m.totalRecords >= 10000 ? '紧急' : '关注',
+    })
+  }
+
+  // 2. 物料集中度预警
+  const topMat = topMaterials.value[0]
+  if (topMat && topMat.value >= 10) {
+    alerts.push({
+      level: topMat.value >= 100 ? 'danger' : 'warning',
+      icon: ShoppingCart,
+      title: `物料「${topMat.name}」异常最多`,
+      desc: `该物料出现 ${formatNumber(topMat.value)} 条异常记录，建议核查该物料供应状态与质量。`,
+      tagType: topMat.value >= 100 ? 'error' : 'warning',
+      tagText: topMat.value >= 100 ? '紧急' : '关注',
+    })
+  }
+
+  // 3. 项目集中度预警
+  const topProj = topProjects.value[0]
+  if (topProj && topProj.value >= 5) {
+    alerts.push({
+      level: topProj.value >= 50 ? 'danger' : 'info',
+      icon: FolderOpened,
+      title: `项目「${topProj.name}」异常集中`,
+      desc: `该项目出现 ${topProj.value} 条异常记录，建议项目组专项排查并调整生产计划。`,
+      tagType: topProj.value >= 50 ? 'error' : 'info',
+      tagText: '集中度高',
+    })
+  }
+
+  // 4. 车号集中度预警
+  const topCar = topCars.value[0]
+  if (topCar && topCar.name !== '未指定' && topCar.value >= 3) {
+    alerts.push({
+      level: topCar.value >= 20 ? 'warning' : 'info',
+      icon: House,
+      title: `车号「${topCar.name}」异常频发`,
+      desc: `该车号出现 ${topCar.value} 条异常记录，建议核查该批次生产进度与物料齐套性。`,
+      tagType: topCar.value >= 20 ? 'warning' : 'info',
+      tagText: '重点关注',
+    })
+  }
+
+  // 5. 影响范围预警
+  if (m.affectedProjects >= 3) {
+    alerts.push({
+      level: m.affectedProjects >= 10 ? 'warning' : 'info',
+      icon: Warning,
+      title: `异常影响 ${m.affectedProjects} 个项目`,
+      desc: '影响范围较广，建议管理层召开专项协调会，统一调度资源。',
+      tagType: m.affectedProjects >= 10 ? 'warning' : 'info',
+      tagText: '影响面广',
+    })
+  }
+
+  return alerts
+})
+
+// 拉取当前版块全部数据（分批获取，用于洞察统计）
+const loadInsightData = async () => {
+  if (!selectedSection.value) {
+    insightData.value = []
+    return
+  }
+  try {
+    insightLoading.value = true
+    const allData = []
+    let page = 1
+    const batchSize = 10000
+    let total = 0
+    // 分批拉取全部数据
+    do {
+      const response = await productionApi.getSectionDetails({
+        section_type: selectedSection.value,
+        page,
+        page_size: batchSize,
+      })
+      if (response && response.data) {
+        allData.push(...response.data)
+        total = response.total || 0
+      } else {
+        break
+      }
+      page++
+    } while (allData.length < total)
+    insightData.value = allData
+  } catch (error) {
+    console.error('加载洞察数据失败:', error)
+    insightData.value = []
+  } finally {
+    insightLoading.value = false
+  }
+}
+
+// 初始化 TOP 排行图表
+const initInsightCharts = () => {
+  const charts = [
+    { ref: topMaterialChartRef, data: topMaterials.value, color: '#ef4444', name: '异常条数' },
+    { ref: topProjectChartRef, data: topProjects.value, color: '#f59e0b', name: '异常条数' },
+    { ref: topWorkCenterChartRef, data: topCars.value, color: '#3b82f6', name: '异常条数' },
+  ]
+
+  charts.forEach((cfg, idx) => {
+    const container = cfg.ref.value
+    if (!container) return
+
+    // 销毁旧图表
+    if (idx === 0 && topMaterialChart) topMaterialChart.dispose()
+    if (idx === 1 && topProjectChart) topProjectChart.dispose()
+    if (idx === 2 && topWorkCenterChart) topWorkCenterChart.dispose()
+
+    const chart = echarts.init(container)
+    if (idx === 0) topMaterialChart = chart
+    if (idx === 1) topProjectChart = chart
+    if (idx === 2) topWorkCenterChart = chart
+
+    const items = cfg.data
+    const names = items.map(i => i.name.length > 12 ? i.name.substring(0, 12) + '...' : i.name)
+    const values = items.map(i => i.value)
+
+    chart.setOption({
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        formatter: (params) => {
+          const p = params[0]
+          return `${items[p.dataIndex].name}<br/>${cfg.name}: <b>${formatNumber(p.value)}</b>`
+        }
+      },
+      grid: { left: '5%', right: '10%', top: '8%', bottom: '8%', containLabel: true },
+      xAxis: { type: 'value', axisLabel: { fontSize: 11 } },
+      yAxis: {
+        type: 'category',
+        data: names.reverse(),
+        axisLabel: { fontSize: 11, width: 100, overflow: 'truncate' },
+      },
+      series: [{
+        name: cfg.name,
+        type: 'bar',
+        data: values.reverse(),
+        itemStyle: {
+          color: cfg.color,
+          borderRadius: [0, 4, 4, 0],
+        },
+        label: {
+          show: true,
+          position: 'right',
+          formatter: (p) => formatNumber(p.value),
+          fontSize: 11,
+        },
+        barMaxWidth: 24,
+      }],
+    })
+  })
+}
+
 const getPendingPercentOverall = computed(() => {
   if (statistics.value.total === 0) return 0
   return ((statistics.value.pending / statistics.value.total) * 100).toFixed(1)
@@ -536,8 +858,10 @@ const handleSectionNavClick = async (value) => {
   sectionPagination.value.page = 1
   sectionSearchParams.value.keyword = ''
   await loadSectionData()
+  await loadInsightData()
   await nextTick()
   initCharts()
+  initInsightCharts()
 }
 
 const getSectionIndex = (sectionType) => {
@@ -766,14 +1090,19 @@ const handleResize = () => {
       type.chart.resize()
     }
   })
+  if (topMaterialChart) topMaterialChart.resize()
+  if (topProjectChart) topProjectChart.resize()
+  if (topWorkCenterChart) topWorkCenterChart.resize()
 }
 
 onMounted(async () => {
   await loadOverviewData()
   await loadExceptionTypeStats()
   await loadSectionTypes()
+  await loadInsightData()
   await nextTick()
   initCharts()
+  initInsightCharts()
   window.addEventListener('resize', handleResize)
 })
 
@@ -784,6 +1113,9 @@ onUnmounted(() => {
       type.chart.dispose()
     }
   })
+  if (topMaterialChart) topMaterialChart.dispose()
+  if (topProjectChart) topProjectChart.dispose()
+  if (topWorkCenterChart) topWorkCenterChart.dispose()
 })
 </script>
 
@@ -1443,11 +1775,279 @@ onUnmounted(() => {
   overflow-x: auto;
 }
 
+/* ===== 管理洞察区样式 ===== */
+.section-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.insight-section {
+  margin-bottom: 28px;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.insight-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.insight-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  border: 1px solid #f1f5f9;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.insight-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  opacity: 0.85;
+}
+
+.insight-stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.insight-stat--danger::before { background: linear-gradient(90deg, #ef4444, #f87171); }
+.insight-stat--warning::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.insight-stat--info::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.insight-stat--primary::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+.insight-stat--success::before { background: linear-gradient(90deg, #10b981, #34d399); }
+.insight-stat--error::before { background: linear-gradient(90deg, #dc2626, #ef4444); }
+
+.insight-stat--danger .insight-stat-icon { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #dc2626; }
+.insight-stat--warning .insight-stat-icon { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #d97706; }
+.insight-stat--info .insight-stat-icon { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #2563eb; }
+.insight-stat--primary .insight-stat-icon { background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #7c3aed; }
+.insight-stat--success .insight-stat-icon { background: linear-gradient(135deg, #dcfce7, #bbf7d0); color: #16a34a; }
+.insight-stat--error .insight-stat-icon { background: linear-gradient(135deg, #fef2f2, #fee2e2); color: #ef4444; }
+
+.insight-stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.insight-stat-icon :deep(svg) {
+  width: 26px;
+  height: 26px;
+}
+
+.insight-stat-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.insight-stat-value {
+  font-size: 26px;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.insight-stat-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 2px;
+}
+
+.insight-stat-hint {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.insight-charts-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.insight-chart-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.insight-chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.insight-chart-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0;
+}
+
+.insight-chart-icon {
+  width: 20px;
+  height: 20px;
+  color: #6366f1;
+}
+
+.insight-chart-box {
+  width: 100%;
+  height: 240px;
+}
+
+.insight-alerts-row {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px 24px;
+  border: 1px solid #fee2e2;
+  box-shadow: 0 2px 12px rgba(239, 68, 68, 0.08);
+}
+
+.insight-alerts-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed #fecaca;
+}
+
+.insight-alerts-icon {
+  width: 24px;
+  height: 24px;
+  color: #ef4444;
+}
+
+.insight-alerts-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0;
+  flex: 1;
+}
+
+.insight-alerts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.insight-alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border-left: 4px solid;
+  transition: all 0.3s ease;
+}
+
+.insight-alert-item:hover {
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.insight-alert--danger {
+  background: linear-gradient(90deg, #fef2f2 0%, #ffffff 100%);
+  border-left-color: #ef4444;
+}
+
+.insight-alert--warning {
+  background: linear-gradient(90deg, #fffbeb 0%, #ffffff 100%);
+  border-left-color: #f59e0b;
+}
+
+.insight-alert--info {
+  background: linear-gradient(90deg, #eff6ff 0%, #ffffff 100%);
+  border-left-color: #3b82f6;
+}
+
+.insight-alert-icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.insight-alert--danger .insight-alert-icon-wrap { background: #fee2e2; color: #dc2626; }
+.insight-alert--warning .insight-alert-icon-wrap { background: #fef3c7; color: #d97706; }
+.insight-alert--info .insight-alert-icon-wrap { background: #dbeafe; color: #2563eb; }
+
+.insight-alert-icon-wrap :deep(svg) {
+  width: 22px;
+  height: 22px;
+}
+
+.insight-alert-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.insight-alert-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 4px;
+}
+
+.insight-alert-desc {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.insight-alert-action {
+  flex-shrink: 0;
+}
+
 @media (max-width: 1400px) {
   .stats-grid {
     grid-template-columns: repeat(3, 1fr);
   }
-  
+
+  .insight-stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .insight-charts-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
   .modules-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1457,7 +2057,15 @@ onUnmounted(() => {
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  
+
+  .insight-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .insight-charts-row {
+    grid-template-columns: 1fr;
+  }
+
   .modules-grid {
     grid-template-columns: 1fr;
   }
@@ -1515,15 +2123,23 @@ onUnmounted(() => {
   .stat-card {
     padding: 20px;
   }
-  
+
   .stat-value {
     font-size: 28px;
   }
-  
+
+  .insight-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .insight-stat-value {
+    font-size: 22px;
+  }
+
   .module-card {
     padding: 20px;
   }
-  
+
   .pie-chart {
     height: 150px;
   }

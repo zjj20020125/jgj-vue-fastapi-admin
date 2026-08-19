@@ -273,7 +273,7 @@ async def get_section_types():
 async def list_section_details(
     section_type: str = Query(..., description="版块类型"),
     page: int = Query(1, ge=1),
-    page_size: int = Query(10, ge=1, le=100),
+    page_size: int = Query(10, ge=1, le=10000),
     keyword: Optional[str] = Query(None)
 ):
     total, details = await production_controller.get_section_details(
