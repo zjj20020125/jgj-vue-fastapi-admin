@@ -5,8 +5,9 @@ import equipmentApi from '@/api/equipment';
 import fixedAssetApi from '@/api/fixed_asset';
 const activeTab = ref('overview');
 const loading = ref(false);
-const biUrl = ref('http://172.16.10.45:9080/#/de-link/bGp8lWwS');
+const biUrl = ref('http://172.16.10.45:9080/#/de-link/Wj1bfC85');
 const isFullscreen = ref(false);
+const biContainerRef = ref(null);
 
 function handleTabChange(tab) {
   if (tab === 'overview') loadOverview();
@@ -17,17 +18,20 @@ function handleTabChange(tab) {
 
 function toggleFullscreen() {
   if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen().then(() => {
-      isFullscreen.value = true;
-    }).catch(err => {
-      console.error('全屏请求失败:', err);
-    });
+    const el = biContainerRef.value
+    if (el?.requestFullscreen) {
+      el.requestFullscreen().then(() => {
+        isFullscreen.value = true
+      }).catch(err => {
+        console.error('全屏请求失败:', err)
+      })
+    }
   } else {
     document.exitFullscreen().then(() => {
-      isFullscreen.value = false;
+      isFullscreen.value = false
     }).catch(err => {
-      console.error('退出全屏失败:', err);
-    });
+      console.error('退出全屏失败:', err)
+    })
   }
 }
 
@@ -499,7 +503,7 @@ onMounted(() => {
               </svg>
             </el-button>
           </div>
-          <div class="bi-iframe-container" :class="{ 'fullscreen': isFullscreen }">
+          <div ref="biContainerRef" class="bi-iframe-container" :class="{ 'fullscreen': isFullscreen }">
             <iframe 
               :src="biUrl" 
               class="bi-iframe"
@@ -905,6 +909,18 @@ onMounted(() => {
   bottom: 0;
   z-index: 9999;
   background: #fff;
+  width: 100vw;
+  height: 100vh;
+}
+/* 浏览器原生全屏：容器自身成为全屏元素 */
+.bi-iframe-container:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  background: #fff;
+}
+.bi-iframe-container:fullscreen .bi-iframe {
+  width: 100%;
+  height: 100%;
 }
 .bi-iframe {
   width: 100%;

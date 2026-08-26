@@ -1,0 +1,249 @@
+﻿{
+    "keepalive":  true,
+    "menu_type":  {
+
+                  },
+    "parent_id":  0,
+    "is_hidden":  false,
+    "remark":  null,
+    "order":  2,
+    "path":  "/process-tech",
+    "id":  214,
+    "icon":  "material-symbols:precision-manufacturing",
+    "updated_at":  "2026-08-01 09:47:28",
+    "created_at":  "2026-08-01 09:09:27",
+    "redirect":  "/process-tech/logistics",
+    "component":  "Layout",
+    "name":  "å·¥èºç®¡ç",
+    "children":  [
+                     {
+                         "keepalive":  false,
+                         "menu_type":  {
+
+                                       },
+                         "parent_id":  214,
+                         "is_hidden":  true,
+                         "remark":  null,
+                         "order":  2,
+                         "path":  "/basedata",
+                         "id":  174,
+                         "icon":  "carbon:data-base",
+                         "updated_at":  "2026-08-01 09:47:28",
+                         "created_at":  "2026-04-24 16:40:18",
+                         "redirect":  "/process-tech/basedata/material_basic_definition",
+                         "component":  "Layout",
+                         "name":  "åºç¡æ°æ®ç®¡ç",
+                         "children":  [
+                                          {
+                                              "keepalive":  false,
+                                              "menu_type":  {
+
+                                                            },
+                                              "parent_id":  174,
+                                              "is_hidden":  false,
+                                              "remark":  null,
+                                              "order":  1,
+                                              "path":  "material_basic_definition",
+                                              "id":  175,
+                                              "icon":  "mdi:format-list-bulleted",
+                                              "updated_at":  "2026-04-24 16:40:18",
+                                              "created_at":  "2026-04-24 16:40:18",
+                                              "redirect":  null,
+                                              "component":  "/basedata/material_basic_definition",
+                                              "name":  "ç©æåºç¡å®ä¹",
+                                              "children":  [
+
+                                                           ]
+                                          },
+                                          {
+                                              "keepalive":  false,
+                                              "menu_type":  {
+
+                                                            },
+                                              "parent_id":  174,
+                                              "is_hidden":  false,
+                                              "remark":  null,
+                                              "order":  2,
+                                              "path":  "bom_management",
+                                              "id":  176,
+                                              "icon":  "mdi:format-list-checkbox",
+                                              "updated_at":  "2026-04-24 16:40:18",
+                                              "created_at":  "2026-04-24 16:40:18",
+                                              "redirect":  null,
+                                              "component":  "/basedata/bom_management",
+                                              "name":  "BOMç®¡ç",
+                                              "children":  [
+
+                                                           ]
+                                          },
+                                          {
+                                              "keepalive":  false,
+                                              "menu_type":  {
+
+                                                            },
+                                              "parent_id":  174,
+                                              "is_hidden":  false,
+                                              "remark":  null,
+                                              "order":  3,
+                                              "path":  "process_route_management",
+                                              "id":  177,
+                                              "icon":  "mdi:route-variant",
+                                              "updated_at":  "2026-04-24 16:40:18",
+                                              "created_at":  "2026-04-24 16:40:18",
+                                              "redirect":  null,
+                                              "component":  "/basedata/process_route_management",
+                                              "name":  "å·¥èºè·¯çº¿ç®¡ç",
+                                              "children":  [
+
+                                                           ]
+                                          },
+                                          {
+                                              "keepalive":  false,
+                                              "menu_type":  {
+
+                                                            },
+                                              "parent_id":  174,
+                                              "is_hidden":  false,
+                                              "remark":  null,
+                                              "order":  4,
+                                              "path":  "drawing_document_processing",
+                                              "id":  178,
+                                              "icon":  "mdi:file-document-multiple-outline",
+                                              "updated_at":  "2026-04-24 16:40:18",
+                                              "created_at":  "2026-04-24 16:40:18",
+                                              "redirect":  null,
+                                              "component":  "/basedata/drawing_document_processing",
+                                              "name":  "å¾çº¸ææ¡£å¤ç",
+                                              "children":  [
+
+                                                           ]
+                                          }
+                                      ]
+                     },
+                     {
+                         "keepalive":  false,
+                         "menu_type":  {
+
+                                       },
+                         "parent_id":  214,
+                         "is_hidden":  false,
+                         "remark":  null,
+                         "order":  1,
+                         "path":  "https://jgjgongyi.space-z.ai/",
+                         "id":  184,
+                         "icon":  "material-symbols:open-in-new",
+                         "updated_at":  "2026-08-25 14:38:00",
+                         "created_at":  "2026-04-24 16:40:18",
+                         "redirect":  null,
+                         "component":  "",
+                         "name":  "å·¥èºåæ´ä¸»é¡µ",
+                         "children":  [
+
+                                      ]
+                     },
+                     {
+                         "keepalive":  false,
+                         "menu_type":  {
+
+                                       },
+                         "parent_id":  214,
+                         "is_hidden":  false,
+                         "remark":  null,
+                         "order":  3,
+                         "path":  "/project-management",
+                         "id":  202,
+                         "icon":  "material-symbols:construction",
+                         "updated_at":  "2026-08-01 09:17:45",
+                         "created_at":  "2026-06-15 14:26:04",
+                         "redirect":  "http://172.16.33.192:3000/homepage",
+                         "component":  "Layout",
+                         "name":  "æ°å¶é¡¹ç®",
+                         "children":  [
+                                          {
+                                              "keepalive":  false,
+                                              "menu_type":  {
+
+                                                            },
+                                              "parent_id":  202,
+                                              "is_hidden":  false,
+                                              "remark":  null,
+                                              "order":  1,
+                                              "path":  "http://172.16.33.192:3000/homepage",
+                                              "id":  203,
+                                              "icon":  "material-symbols:dashboard",
+                                              "updated_at":  "2026-07-29 08:40:12",
+                                              "created_at":  "2026-06-15 14:26:04",
+                                              "redirect":  null,
+                                              "component":  "/common/external-page",
+                                              "name":  "é¡¹ç®æ»è§",
+                                              "children":  [
+
+                                                           ]
+                                          },
+                                          {
+                                              "keepalive":  false,
+                                              "menu_type":  {
+
+                                                            },
+                                              "parent_id":  202,
+                                              "is_hidden":  true,
+                                              "remark":  null,
+                                              "order":  2,
+                                              "path":  "list",
+                                              "id":  204,
+                                              "icon":  "material-symbols:list-alt",
+                                              "updated_at":  "2026-08-02 16:22:10",
+                                              "created_at":  "2026-06-15 14:26:04",
+                                              "redirect":  null,
+                                              "component":  "/process-tech/project_management/list",
+                                              "name":  "é¡¹ç®åè¡¨",
+                                              "children":  [
+
+                                                           ]
+                                          },
+                                          {
+                                              "keepalive":  false,
+                                              "menu_type":  {
+
+                                                            },
+                                              "parent_id":  202,
+                                              "is_hidden":  true,
+                                              "remark":  null,
+                                              "order":  3,
+                                              "path":  "main",
+                                              "id":  205,
+                                              "icon":  "material-symbols:description",
+                                              "updated_at":  "2026-08-02 16:22:10",
+                                              "created_at":  "2026-06-15 14:26:04",
+                                              "redirect":  null,
+                                              "component":  "/process-tech/project_management/main",
+                                              "name":  "é¡¹ç®è¯¦æ\u0085",
+                                              "children":  [
+
+                                                           ]
+                                          },
+                                          {
+                                              "keepalive":  false,
+                                              "menu_type":  {
+
+                                                            },
+                                              "parent_id":  202,
+                                              "is_hidden":  true,
+                                              "remark":  null,
+                                              "order":  4,
+                                              "path":  "abnormal",
+                                              "id":  206,
+                                              "icon":  "material-symbols:warning",
+                                              "updated_at":  "2026-08-02 16:22:10",
+                                              "created_at":  "2026-06-15 14:26:04",
+                                              "redirect":  null,
+                                              "component":  "/process-tech/project_management/abnormal",
+                                              "name":  "å¼å¸¸ä»»å¡",
+                                              "children":  [
+
+                                                           ]
+                                          }
+                                      ]
+                     }
+                 ]
+}

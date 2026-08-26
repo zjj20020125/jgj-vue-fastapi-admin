@@ -33,7 +33,7 @@ const htmlContent = ref('')
 const loading = ref(true)
 const isFullscreen = ref(false)
 
-const HTML_URL = '/oa/workflow-query/index.html'
+const HTML_URL = '/oa/manufacture.html'
 
 const onIframeLoad = () => {
   loading.value = false

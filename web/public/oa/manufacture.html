@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>结构件事业部 · 多技能可视化看板</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#060e1f;color:#e0e6f0;font-family:'PingFang SC','Microsoft YaHei',sans-serif;min-height:100vh}
+.hdr{background:linear-gradient(90deg,#071428,#0d2145 50%,#071428);
+  border-bottom:1px solid #1890ff33;padding:14px 28px;display:flex;
+  align-items:center;justify-content:space-between;box-shadow:0 2px 20px #1890ff22;
+  position:sticky;top:0;z-index:100}
+.hdr-left h1{font-size:19px;color:#fff;letter-spacing:3px;font-weight:700}
+.hdr-left h1 em{color:#1890ff;font-style:normal}
+.tabs{display:flex;gap:4px;background:#0c1e3d;border-radius:24px;padding:4px}
+.tab{padding:8px 22px;border-radius:20px;font-size:13px;cursor:pointer;color:#6a8aaa;
+  transition:all .25s;white-space:nowrap;border:none;background:transparent;font-family:inherit}
+.tab.active{background:linear-gradient(135deg,#1890ff,#096dd9);color:#fff;box-shadow:0 2px 10px #1890ff55}
+.tab:hover:not(.active){color:#ccc;background:#1890ff11}
+.kpi{display:flex;gap:10px;padding:14px 28px;flex-wrap:wrap}
+.kc{flex:1;min-width:110px;background:linear-gradient(135deg,#0c1e3d,#122848);
+  border:1px solid #1890ff22;border-radius:10px;padding:12px 16px;text-align:center;
+  position:relative;overflow:hidden;transition:transform .2s}
+.kc:hover{transform:translateY(-2px);border-color:#1890ff55}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--c,#1890ff),transparent)}
+.kv{font-size:26px;font-weight:700;color:var(--c,#1890ff);line-height:1.2}
+.kl{font-size:11px;color:#6a8aaa;margin-top:2px;letter-spacing:.5px}
+.panel{display:none}.panel.show{display:block}
+.sec{padding:8px 28px 0;font-size:11px;color:#3a5a85;letter-spacing:3px}
+.grid{display:grid;gap:12px;padding:8px 28px}
+.g2{grid-template-columns:1fr 1fr}.g1{grid-template-columns:1fr}
+.cc{background:linear-gradient(135deg,#0c1e3d,#122848);border:1px solid #1890ff18;border-radius:12px;padding:8px;overflow:hidden}
+.search-wrap{padding:16px 28px;max-width:900px}
+.search-box{display:flex;gap:10px}
+.si{flex:1;background:#0c1e3d;border:1px solid #1890ff44;border-radius:10px;
+  padding:11px 18px;font-size:15px;color:#fff;outline:none;font-family:inherit;transition:border .2s}
+.si::placeholder{color:#4a6a8a}
+.si:focus{border-color:#1890ff;box-shadow:0 0 0 3px #1890ff22}
+.sb{background:linear-gradient(135deg,#1890ff,#096dd9);color:#fff;padding:11px 24px;border-radius:10px;
+  border:none;font-size:14px;cursor:pointer;font-family:inherit;transition:all .3s;white-space:nowrap}
+.sb:hover{box-shadow:0 0 14px #1890ff88}
+.cb{background:#0c1e3d;color:#8899aa;padding:11px 16px;border-radius:10px;
+  border:1px solid #1890ff22;font-size:13px;cursor:pointer;font-family:inherit;transition:all .2s}
+.cb:hover{border-color:#1890ff55;color:#ccc}
+.ftags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.flbl{font-size:12px;color:#4a6a8a}
+.ftag{background:#0c1e3d;border:1px solid #1890ff33;color:#8899aa;
+  padding:5px 14px;border-radius:20px;font-size:12px;cursor:pointer;transition:all .2s}
+.ftag:hover,.ftag.active{background:#1890ff22;border-color:#1890ff;color:#1890ff}
+.rinfo{margin:10px 0 8px;font-size:13px;color:#4a7ab5;min-height:18px}
+.rinfo span{color:#1890ff;font-weight:600}
+.rlist{display:flex;flex-direction:column;gap:10px;padding-bottom:28px}
+.ec{background:linear-gradient(135deg,#0c1e3d,#122848);border:1px solid #1890ff22;
+  border-radius:12px;padding:16px 20px;transition:all .25s;position:relative;overflow:hidden}
+.ec:hover{border-color:#1890ff55;box-shadow:0 4px 20px #1890ff1a;transform:translateY(-1px)}
+.ec::before{content:'';position:absolute;top:0;left:0;bottom:0;width:3px;background:linear-gradient(180deg,#1890ff,#36cfc9)}
+.eh{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:17px;font-weight:700;color:#fff;flex-shrink:0}
+.en{font-size:17px;font-weight:700;color:#fff;letter-spacing:1px}
+.ed{font-size:12px;margin-top:2px}
+.sc{margin-left:auto;background:#1890ff22;border:1px solid #1890ff44;
+  color:#1890ff;padding:3px 11px;border-radius:20px;font-size:12px;white-space:nowrap}
+.ei{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ii{background:#071428;border-radius:8px;padding:9px 13px}
+.ii.full{grid-column:1/-1}
+.ik{font-size:11px;color:#4a6a8a;margin-bottom:3px}
+.iv{font-size:13px;color:#d0dff0;line-height:1.5}
+.stags{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.stag{background:#13c2c222;border:1px solid #13c2c244;color:#13c2c2;padding:3px 10px;border-radius:12px;font-size:12px}
+.empty{text-align:center;padding:50px 20px;color:#3a5a80}
+.empty .ico{font-size:44px;margin-bottom:12px;opacity:.5}
+.footer{text-align:center;padding:14px;font-size:12px;color:#2a4a6a}
+@media(max-width:768px){
+  .g2{grid-template-columns:1fr}
+  .hdr{flex-direction:column;gap:10px;text-align:center}
+  .kpi,.grid,.search-wrap{padding:10px 14px}
+  .kv{font-size:20px}.tabs{width:100%}
+  .tab{flex:1;text-align:center;padding:8px 8px;font-size:12px}
+  .search-box{flex-wrap:wrap}.sb,.cb{flex:1}
+  .ei{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-left">
+    <h1>🏭 结构件事业部 · <em>多技能</em> 可视化看板</h1>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('dashboard',this)">📊 数据看板</button>
+    <button class="tab" onclick="switchTab('search',this)">🔍 员工查询</button>
+  </div>
+</div>
+
+<div class="kpi">
+  <div class="kc" style="--c:#1890ff"><div class="kv">231</div><div class="kl">多技能员工总数</div></div>
+  <div class="kc" style="--c:#36cfc9"><div class="kv">116</div><div class="kl">钢构件员工</div></div>
+  <div class="kc" style="--c:#52c41a"><div class="kv">115</div><div class="kl">铝合金员工</div></div>
+  <div class="kc" style="--c:#fa8c16"><div class="kv">72</div><div class="kl">掌握3项以上技能</div></div>
+  <div class="kc" style="--c:#f5a623"><div class="kv">2.46</div><div class="kl">人均技能项数</div></div>
+  <div class="kc" style="--c:#722ed1"><div class="kv">6</div><div class="kl">最高技能项数</div></div>
+</div>
+
+<div class="panel show" id="panel-dashboard">
+  <div class="sec">▸ 整体分布概况</div>
+  <div class="grid g2">
+    <div class="cc"><!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Awesome-pyecharts</title>
+                <script type="text/javascript" src="https://miaoda-resource-static.s3cdn.medo.dev/pyecharts-assets/echarts.min.js"></script>
+
+    
+</head>
+<body >
+    <div id="f150febbfc4344e4a7577bad99873645" class="chart-container" style="width:100%; height:320px; "></div>
+    <script>
+        var chart_f150febbfc4344e4a7577bad99873645 = echarts.init(
+            document.getElementById('f150febbfc4344e4a7577bad99873645'), 'white', {renderer: 'canvas', locale: 'ZH'});
+        var option_f150febbfc4344e4a7577bad99873645 = {
+    "backgroundColor": "transparent",
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "pie",
+            "colorBy": "data",
+            "legendHoverLink": true,
+            "selectedMode": false,
+            "selectedOffset": 10,
+            "clockwise": true,
+            "startAngle": 90,
+            "minAngle": 0,
+            "minShowLabelAngle": 0,
+            "avoidLabelOverlap": true,
+            "stillShowZeroSum": true,
+            "percentPrecision": 2,
+            "showEmptyCircle": true,
+            "emptyCircleStyle": {
+                "color": "lightgray",
+                "borderColor": "#000",
+                "borderWidth": 0,
+                "borderType": "solid",
+                "borderDashOffset": 0,
+                "borderCap": "butt",
+                "borderJoin": "bevel",
+                "borderMiterLimit": 10,
+                "opacity": 1
+            },
+            "data": [
+                {
+                    "name": "\u94a2\u6784\u4ef6",
+                    "value": 116,
+                    "itemStyle": {"color": "#1890ff"}
+                },
+                {
+                    "name": "\u94dd\u5408\u91d1",
+                    "value": 115,
+                    "itemStyle": {"color": "#52c41a"}
+                }
+            ],
+            "radius": [
+                "38%",
+                "65%"
+            ],
+            "center": [
+                "50%",
+                "57%"
+            ],
+            "label": {
+                "show": true,
+                "color": "#fff",
+                "margin": 8,
+                "formatter": "{b}\n{d}%",
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "labelLine": {
+                "show": true,
+                "showAbove": false,
+                "length": 15,
+                "length2": 15,
+                "smooth": false,
+                "minTurnAngle": 90,
+                "maxSurfaceAngle": 90
+            },
+            "emphasis": {
+                "disabled": false,
+                "scale": false,
+                "focus": "none",
+                "blurScope": "coordinateSystem",
+                "labelLine": {
+                    "show": false
+                }
+            },
+            "rippleEffect": {
+                "show": true,
+                "brushType": "stroke",
+                "scale": 2.5,
+                "period": 4
+            }
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "\u94a2\u6784\u4ef6",
+                "\u94dd\u5408\u91d1"
+            ],
+            "selected": {},
+            "selectedMode": false,
+            "show": true,
+            "bottom": "2%",
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "textStyle": {
+                "color": "#ccc",
+                "richInheritPlainLabel": true
+            },
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "item",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "formatter": "{b}: {c}\u4eba ({d}%)",
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "color": [
+        [
+            "#1890ff",
+            "#52c41a"
+        ]
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "\u4eba\u4e8b\u5f52\u5c5e\u5206\u5e03",
+            "target": "blank",
+            "subtarget": "blank",
+            "left": "2%",
+            "top": "2%",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false,
+            "textStyle": {
+                "color": "#fff",
+                "fontSize": 14,
+                "richInheritPlainLabel": true
+            }
+        }
+    ]
+};
+        chart_f150febbfc4344e4a7577bad99873645.setOption(option_f150febbfc4344e4a7577bad99873645);
+            window.addEventListener('resize', function(){
+                chart_f150febbfc4344e4a7577bad99873645.resize();
+            })
+    </script>
+</body>
+</html>
+</div>
+    <div class="cc"><!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Awesome-pyecharts</title>
+                <script type="text/javascript" src="https://miaoda-resource-static.s3cdn.medo.dev/pyecharts-assets/echarts.min.js"></script>
+
+    
+</head>
+<body >
+    <div id="6cbf63478ec546c4baa447954432e7e9" class="chart-container" style="width:100%; height:320px; "></div>
+    <script>
+        var chart_6cbf63478ec546c4baa447954432e7e9 = echarts.init(
+            document.getElementById('6cbf63478ec546c4baa447954432e7e9'), 'white', {renderer: 'canvas', locale: 'ZH'});
+        var option_6cbf63478ec546c4baa447954432e7e9 = {
+    "backgroundColor": "transparent",
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "bar",
+            "name": "\u4eba\u6570",
+            "legendHoverLink": true,
+            "data": [
+                159,
+                50,
+                12,
+                7,
+                3
+            ],
+            "realtimeSort": false,
+            "showBackground": false,
+            "stackStrategy": "samesign",
+            "cursor": "pointer",
+            "barMinHeight": 0,
+            "barCategoryGap": "20%",
+            "barGap": "30%",
+            "large": false,
+            "largeThreshold": 400,
+            "seriesLayoutBy": "column",
+            "datasetIndex": 0,
+            "clip": true,
+            "zlevel": 0,
+            "z": 2,
+            "label": {
+                "show": true,
+                "color": "#fff",
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "itemStyle": {
+                "color": "#1890ff"
+            }
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "\u4eba\u6570"
+            ],
+            "selected": {},
+            "show": false,
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "category",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "axisLabel": {
+                "show": true,
+                "color": "#ccc",
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "2\u9879\u6280\u80fd",
+                "3\u9879\u6280\u80fd",
+                "4\u9879\u6280\u80fd",
+                "5\u9879\u6280\u80fd",
+                "6\u9879\u6280\u80fd"
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "value",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "axisLabel": {
+                "show": true,
+                "color": "#ccc",
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "\u6280\u80fd\u9879\u6570\u5206\u5e03\uff08\u542b\u672c\u5c97\u6280\u80fd\uff09",
+            "target": "blank",
+            "subtarget": "blank",
+            "left": "2%",
+            "top": "2%",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false,
+            "textStyle": {
+                "color": "#fff",
+                "fontSize": 14,
+                "richInheritPlainLabel": true
+            }
+        }
+    ]
+};
+        chart_6cbf63478ec546c4baa447954432e7e9.setOption(option_6cbf63478ec546c4baa447954432e7e9);
+            window.addEventListener('resize', function(){
+                chart_6cbf63478ec546c4baa447954432e7e9.resize();
+            })
+    </script>
+</body>
+</html>
+</div>
+  </div>
+  <div class="sec">▸ 人事归属综合对比</div>
+  <div class="grid g1"><div class="cc"><!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Awesome-pyecharts</title>
+                <script type="text/javascript" src="https://miaoda-resource-static.s3cdn.medo.dev/pyecharts-assets/echarts.min.js"></script>
+
+    
+</head>
+<body >
+    <div id="1b6e57b51f6f46afbb2363508a863604" class="chart-container" style="width:100%; height:320px; "></div>
+    <script>
+        var chart_1b6e57b51f6f46afbb2363508a863604 = echarts.init(
+            document.getElementById('1b6e57b51f6f46afbb2363508a863604'), 'white', {renderer: 'canvas', locale: 'ZH'});
+        var option_1b6e57b51f6f46afbb2363508a863604 = {
+    "backgroundColor": "transparent",
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "bar",
+            "name": "\u5458\u5de5\u4eba\u6570",
+            "yAxisIndex": 0,
+            "legendHoverLink": true,
+            "data": [
+                116,
+                115
+            ],
+            "realtimeSort": false,
+            "showBackground": false,
+            "stackStrategy": "samesign",
+            "cursor": "pointer",
+            "barMinHeight": 0,
+            "barCategoryGap": "20%",
+            "barGap": "30%",
+            "large": false,
+            "largeThreshold": 400,
+            "seriesLayoutBy": "column",
+            "datasetIndex": 0,
+            "clip": true,
+            "zlevel": 0,
+            "z": 1,
+            "label": {
+                "show": true,
+                "color": "#fff",
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "itemStyle": {
+                "color": "#1890ff"
+            }
+        },
+        {
+            "type": "bar",
+            "name": "\u603b\u6280\u80fd\u6570",
+            "yAxisIndex": 0,
+            "legendHoverLink": true,
+            "data": [
+                268,
+                301
+            ],
+            "realtimeSort": false,
+            "showBackground": false,
+            "stackStrategy": "samesign",
+            "cursor": "pointer",
+            "barMinHeight": 0,
+            "barCategoryGap": "20%",
+            "barGap": "30%",
+            "large": false,
+            "largeThreshold": 400,
+            "seriesLayoutBy": "column",
+            "datasetIndex": 0,
+            "clip": true,
+            "zlevel": 0,
+            "z": 1,
+            "label": {
+                "show": true,
+                "color": "#fff",
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "itemStyle": {
+                "color": "#36cfc9"
+            }
+        },
+        {
+            "type": "line",
+            "name": "\u4eba\u5747\u6280\u80fd\u9879\u6570",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "yAxisIndex": 1,
+            "symbolSize": 12,
+            "showSymbol": true,
+            "smooth": true,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "\u94a2\u6784\u4ef6",
+                    2.31
+                ],
+                [
+                    "\u94dd\u5408\u91d1",
+                    2.62
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "color": "#f5a623",
+                "margin": 8,
+                "fontSize": 13,
+                "fontWeight": "bold",
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false,
+                "width": 3,
+                "color": "#f5a623"
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "itemStyle": {
+                "color": "#f5a623"
+            },
+            "zlevel": 0,
+            "z": 3
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "\u5458\u5de5\u4eba\u6570",
+                "\u603b\u6280\u80fd\u6570",
+                "\u4eba\u5747\u6280\u80fd\u9879\u6570"
+            ],
+            "selected": {},
+            "show": true,
+            "left": "center",
+            "top": "8%",
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "textStyle": {
+                "color": "#ccc",
+                "richInheritPlainLabel": true
+            },
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "category",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "axisLabel": {
+                "show": true,
+                "color": "#ccc",
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "\u94a2\u6784\u4ef6",
+                "\u94dd\u5408\u91d1"
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "value",
+            "name": "\u4eba\u6570/\u6280\u80fd\u6570",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "nameTextStyle": {
+                "color": "#ccc",
+                "richInheritPlainLabel": true
+            },
+            "axisLabel": {
+                "show": true,
+                "color": "#ccc",
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        },
+        {
+            "type": "value",
+            "name": "\u4eba\u5747\u6280\u80fd",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "nameTextStyle": {
+                "color": "#f5a623",
+                "richInheritPlainLabel": true
+            },
+            "axisLabel": {
+                "show": true,
+                "color": "#f5a623",
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "inverse": false,
+            "position": "right",
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "\u4eba\u4e8b\u5f52\u5c5e\u7efc\u5408\u5bf9\u6bd4\uff08\u542b\u672c\u5c97\u6280\u80fd\uff09",
+            "target": "blank",
+            "subtarget": "blank",
+            "left": "2%",
+            "top": "2%",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false,
+            "textStyle": {
+                "color": "#fff",
+                "fontSize": 14,
+                "richInheritPlainLabel": true
+            }
+        }
+    ]
+};
+        chart_1b6e57b51f6f46afbb2363508a863604.setOption(option_1b6e57b51f6f46afbb2363508a863604);
+            window.addEventListener('resize', function(){
+                chart_1b6e57b51f6f46afbb2363508a863604.resize();
+            })
+    </script>
+</body>
+</html>
+</div></div>
+  <div class="sec">▸ 技能工种 & 现岗位分析</div>
+  <div class="grid g2">
+    <div class="cc"><!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Awesome-pyecharts</title>
+                <script type="text/javascript" src="https://miaoda-resource-static.s3cdn.medo.dev/pyecharts-assets/echarts.min.js"></script>
+
+    
+</head>
+<body >
+    <div id="a150c205685a45e68d3b5c47705d3522" class="chart-container" style="width:100%; height:400px; "></div>
+    <script>
+        var chart_a150c205685a45e68d3b5c47705d3522 = echarts.init(
+            document.getElementById('a150c205685a45e68d3b5c47705d3522'), 'white', {renderer: 'canvas', locale: 'ZH'});
+        var option_a150c205685a45e68d3b5c47705d3522 = {
+    "backgroundColor": "transparent",
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "bar",
+            "name": "\u4eba\u6570",
+            "legendHoverLink": true,
+            "data": [
+                3,
+                4,
+                5,
+                5,
+                5,
+                8,
+                8,
+                9,
+                15,
+                21,
+                24,
+                35,
+                47,
+                47,
+                51
+            ],
+            "realtimeSort": false,
+            "showBackground": false,
+            "stackStrategy": "samesign",
+            "cursor": "pointer",
+            "barMinHeight": 0,
+            "barCategoryGap": "20%",
+            "barGap": "30%",
+            "large": false,
+            "largeThreshold": 400,
+            "seriesLayoutBy": "column",
+            "datasetIndex": 0,
+            "clip": true,
+            "zlevel": 0,
+            "z": 2,
+            "label": {
+                "show": true,
+                "position": "right",
+                "color": "#ccc",
+                "margin": 8,
+                "fontSize": 11,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "itemStyle": {
+                "color": "#13c2c2"
+            }
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "\u4eba\u6570"
+            ],
+            "selected": {},
+            "show": false,
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "shadow"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "value",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "axisLabel": {
+                "show": true,
+                "color": "#aaa",
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "category",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "axisLabel": {
+                "show": true,
+                "color": "#ccc",
+                "margin": 8,
+                "fontSize": 11,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "\u6570\u63a7\u64cd\u4f5c\uff08\u5e73\u677f\uff09",
+                "\u6570\u63a7\u64cd\u4f5c\uff08\u6fc0\u5149\uff09",
+                "\u6570\u63a7\u64cd\u4f5c\uff08\u5761\u53e3\uff09",
+                "\u673a\u5668\u4eba\u710a",
+                "\u6570\u63a7\u64cd\u4f5c\u5de5\uff08\u6fc0\u5149\uff09",
+                "\u7f8e\u56fd\u8239\u7ea7\u793e\u94dd\u5408\u91d1\u8ba4\u8bc1",
+                "\u632a\u5a01\u8239\u7ea7\u793e\u94dd\u5408\u91d1\u8ba4\u8bc1",
+                "\u4e0d\u9508\u94a2TIG\u710a",
+                "\u94c6\u5de5",
+                "\u78b3\u94a2TIG\u710a",
+                "\u94b3\u5de5",
+                "\u94dd\u5408\u91d1MIG\u710a",
+                "\u4e0d\u9508\u94a2MAG\u710a",
+                "\u94dd\u5408\u91d1TIG\u710a",
+                "\u78b3\u94a2MAG\u710a"
+            ]
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "\u591a\u6280\u80fd\u5de5\u79cd TOP15",
+            "target": "blank",
+            "subtarget": "blank",
+            "left": "2%",
+            "top": "2%",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false,
+            "textStyle": {
+                "color": "#fff",
+                "fontSize": 14,
+                "richInheritPlainLabel": true
+            }
+        }
+    ]
+};
+        chart_a150c205685a45e68d3b5c47705d3522.setOption(option_a150c205685a45e68d3b5c47705d3522);
+            window.addEventListener('resize', function(){
+                chart_a150c205685a45e68d3b5c47705d3522.resize();
+            })
+    </script>
+</body>
+</html>
+</div>
+    <div class="cc"><!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Awesome-pyecharts</title>
+                <script type="text/javascript" src="https://miaoda-resource-static.s3cdn.medo.dev/pyecharts-assets/echarts.min.js"></script>
+
+    
+</head>
+<body >
+    <div id="1e8a04bb1be34af2bb0ea2cade047573" class="chart-container" style="width:100%; height:400px; "></div>
+    <script>
+        var chart_1e8a04bb1be34af2bb0ea2cade047573 = echarts.init(
+            document.getElementById('1e8a04bb1be34af2bb0ea2cade047573'), 'white', {renderer: 'canvas', locale: 'ZH'});
+        var option_1e8a04bb1be34af2bb0ea2cade047573 = {
+    "backgroundColor": "transparent",
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "bar",
+            "name": "\u4eba\u6570",
+            "legendHoverLink": true,
+            "data": [
+                3,
+                3,
+                4,
+                5,
+                5,
+                5,
+                7,
+                7,
+                8,
+                10,
+                20,
+                23,
+                32,
+                38,
+                40
+            ],
+            "realtimeSort": false,
+            "showBackground": false,
+            "stackStrategy": "samesign",
+            "cursor": "pointer",
+            "barMinHeight": 0,
+            "barCategoryGap": "20%",
+            "barGap": "30%",
+            "large": false,
+            "largeThreshold": 400,
+            "seriesLayoutBy": "column",
+            "datasetIndex": 0,
+            "clip": true,
+            "zlevel": 0,
+            "z": 2,
+            "label": {
+                "show": true,
+                "position": "right",
+                "color": "#ccc",
+                "margin": 8,
+                "fontSize": 11,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "itemStyle": {
+                "color": "#fa8c16"
+            }
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "\u4eba\u6570"
+            ],
+            "selected": {},
+            "show": false,
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "shadow"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "value",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "axisLabel": {
+                "show": true,
+                "color": "#aaa",
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "category",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "axisLabel": {
+                "show": true,
+                "color": "#ccc",
+                "margin": 8,
+                "fontSize": 11,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "\u710a\u5de5",
+                "\u6570\u63a7\u64cd\u4f5c\u5de5\uff08\u6298\u5f2f\uff09",
+                "\u6570\u63a7\u64cd\u4f5c\u5de5\uff08\u52a0\u5de5\u4e2d\u5fc3\uff09",
+                "\u4e0d\u9508\u94a2TIG\u710a\u5de5",
+                "\u6570\u63a7\u64cd\u4f5c\u5de5\uff08\u6fc0\u5149\uff09",
+                "\u78b3\u94a2TIG\u710a\u5de5",
+                "\u6570\u63a7\u64cd\u4f5c\u5de5\uff08\u7b49\u79bb\u5b50\uff09",
+                "\u88c5\u914d\u94b3\u5de5",
+                "\u94dd\u5408\u91d1MIG\u710a",
+                "\u4e0d\u9508\u94a2MAG\u710a\u5de5",
+                "\u94dd\u5408\u91d1TIG\u710a\u5de5",
+                "\u94b3\u5de5",
+                "\u94c6\u5de5",
+                "\u78b3\u94a2MAG\u710a\u5de5",
+                "\u94dd\u5408\u91d1MIG\u710a\u5de5"
+            ]
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "\u73b0\u5c97\u4f4d\u5206\u5e03 TOP15",
+            "target": "blank",
+            "subtarget": "blank",
+            "left": "2%",
+            "top": "2%",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false,
+            "textStyle": {
+                "color": "#fff",
+                "fontSize": 14,
+                "richInheritPlainLabel": true
+            }
+        }
+    ]
+};
+        chart_1e8a04bb1be34af2bb0ea2cade047573.setOption(option_1e8a04bb1be34af2bb0ea2cade047573);
+            window.addEventListener('resize', function(){
+                chart_1e8a04bb1be34af2bb0ea2cade047573.resize();
+            })
+    </script>
+</body>
+</html>
+</div>
+  </div>
+  <div class="sec">▸ 班组人数分布</div>
+  <div class="grid g1" style="padding-bottom:24px"><div class="cc"><!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Awesome-pyecharts</title>
+                <script type="text/javascript" src="https://miaoda-resource-static.s3cdn.medo.dev/pyecharts-assets/echarts.min.js"></script>
+
+    
+</head>
+<body >
+    <div id="f864e9f313f046f7b4a876fdda58da0a" class="chart-container" style="width:100%; height:400px; "></div>
+    <script>
+        var chart_f864e9f313f046f7b4a876fdda58da0a = echarts.init(
+            document.getElementById('f864e9f313f046f7b4a876fdda58da0a'), 'white', {renderer: 'canvas', locale: 'ZH'});
+        var option_f864e9f313f046f7b4a876fdda58da0a = {
+    "backgroundColor": "transparent",
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "bar",
+            "name": "\u4eba\u6570",
+            "legendHoverLink": true,
+            "data": [
+                7,
+                7,
+                8,
+                9,
+                9,
+                11,
+                14,
+                15,
+                15,
+                16,
+                18,
+                18,
+                20,
+                24,
+                24
+            ],
+            "realtimeSort": false,
+            "showBackground": false,
+            "stackStrategy": "samesign",
+            "cursor": "pointer",
+            "barMinHeight": 0,
+            "barCategoryGap": "20%",
+            "barGap": "30%",
+            "large": false,
+            "largeThreshold": 400,
+            "seriesLayoutBy": "column",
+            "datasetIndex": 0,
+            "clip": true,
+            "zlevel": 0,
+            "z": 2,
+            "label": {
+                "show": true,
+                "position": "right",
+                "color": "#ccc",
+                "margin": 8,
+                "fontSize": 11,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "itemStyle": {
+                "color": "#722ed1"
+            }
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "\u4eba\u6570"
+            ],
+            "selected": {},
+            "show": false,
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "shadow"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "value",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "axisLabel": {
+                "show": true,
+                "color": "#aaa",
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "category",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "axisLabel": {
+                "show": true,
+                "color": "#ccc",
+                "margin": 8,
+                "fontSize": 11,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "\u94a2\u6784\u4ef6\u5907\u6599\u5de5\u6bb5\u5149\u51b2\u73ed",
+                "\u94dd\u5408\u91d1\u4e0b\u6599\u673a\u52a0\u5de5\u6bb5\u4e0b\u6599\u6210\u578b\u73ed",
+                "\u94a2\u6784\u4ef6\u98ce\u67dc\u5de5\u6bb5\u914d\u4ef6\u73ed",
+                "\u94a2\u6784\u4ef6\u7ec4\u88c5\u5de5\u6bb5\u88c5\u914d\u4e00\u73ed",
+                "\u94dd\u5408\u91d1\u5927\u90e8\u4ef6\u5de5\u6bb5\u5c4f\u67dc\u4e8c\u73ed",
+                "\u94a2\u6784\u4ef6\u67dc\u4f53\u5de5\u6bb5\u8f66\u67b6\u73ed",
+                "\u94a2\u6784\u4ef6\u5907\u6599\u5de5\u6bb5\u4e0b\u6599\u73ed",
+                "\u94dd\u5408\u91d1\u7aef\u90e8\u4ef6\u5de5\u6bb5\u4e8c\u73ed",
+                "\u94a2\u6784\u4ef6\u6cb9\u7bb1\u5de5\u6bb5\u98ce\u7535\u6cb9\u7bb1\u73ed",
+                "\u94a2\u6784\u4ef6\u67dc\u4f53\u5de5\u6bb5\u4e0d\u9508\u94a2\u67dc\u4f53\u73ed",
+                "\u94a2\u6784\u4ef6\u67dc\u4f53\u5de5\u6bb5\u78b3\u94a2\u67dc\u4f53\u73ed",
+                "\u94dd\u5408\u91d1\u5927\u90e8\u4ef6\u5de5\u6bb5\u5c4f\u67dc\u4e00\u73ed",
+                "\u94dd\u5408\u91d1\u5927\u90e8\u4ef6\u5de5\u6bb5\u4e00\u73ed",
+                "\u94a2\u6784\u4ef6\u6cb9\u7bb1\u5de5\u6bb5\u673a\u8f66\u6cb9\u7bb1\u73ed",
+                "\u94dd\u5408\u91d1\u7aef\u90e8\u4ef6\u5de5\u6bb5\u4e00\u73ed"
+            ]
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "\u73ed\u7ec4\u4eba\u6570 TOP15",
+            "target": "blank",
+            "subtarget": "blank",
+            "left": "2%",
+            "top": "2%",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false,
+            "textStyle": {
+                "color": "#fff",
+                "fontSize": 14,
+                "richInheritPlainLabel": true
+            }
+        }
+    ]
+};
+        chart_f864e9f313f046f7b4a876fdda58da0a.setOption(option_f864e9f313f046f7b4a876fdda58da0a);
+            window.addEventListener('resize', function(){
+                chart_f864e9f313f046f7b4a876fdda58da0a.resize();
+            })
+    </script>
+</body>
+</html>
+</div></div>
+</div>
+
+<div class="panel" id="panel-search">
+  <div class="search-wrap">
+    <div class="search-box">
+      <input class="si" id="si" type="text" placeholder="请输入员工姓名（支持模糊搜索）…" autocomplete="off">
+      <button class="sb" onclick="doSearch()">搜 索</button>
+      <button class="cb" onclick="clearSearch()">清 空</button>
+    </div>
+    <div class="ftags">
+      <span class="flbl">快捷筛选：</span>
+      <span class="ftag active" data-dept="">全 部 (231人)</span>
+      <span class="ftag" data-dept="钢构件">钢构件 (116人)</span>
+      <span class="ftag" data-dept="铝合金">铝合金 (115人)</span>
+      <span class="ftag" data-skill="3">3项以上 (72人)</span>
+      <span class="ftag" data-skill="4">4项以上 (22人)</span>
+      <span class="ftag" data-skill="5">5项以上 (10人)</span>
+      <span class="ftag" data-skill="6">6项（最高） (3人)</span>
+    </div>
+    <div class="rinfo" id="rinfo"></div>
+    <div class="rlist" id="rlist"></div>
+  </div>
+</div>
+
+<div class="footer">结构件事业部多技能汇总 · 数据可视化看板（技能项数含本岗技能）· 数据更新：2026-08-19</div>
+<script>
+(function(){var ids=["chart_f150febbfc4344e4a7577bad99873645", "chart_6cbf63478ec546c4baa447954432e7e9", "chart_1b6e57b51f6f46afbb2363508a863604", "chart_a150c205685a45e68d3b5c47705d3522", "chart_1e8a04bb1be34af2bb0ea2cade047573", "chart_f864e9f313f046f7b4a876fdda58da0a"],t;
+window.addEventListener("resize",function(){clearTimeout(t);t=setTimeout(function(){
+ids.forEach(function(id){var d=document.getElementById(id);
+if(d){var c=echarts.getInstanceByDom(d);if(c)c.resize();}});
+},150);});})();
+</script>
+<script>
+function switchTab(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('show');
+  btn.classList.add('active');
+  if(name==='dashboard'){
+    setTimeout(function(){
+      var ids=["chart_f150febbfc4344e4a7577bad99873645", "chart_6cbf63478ec546c4baa447954432e7e9", "chart_1b6e57b51f6f46afbb2363508a863604", "chart_a150c205685a45e68d3b5c47705d3522", "chart_1e8a04bb1be34af2bb0ea2cade047573", "chart_f864e9f313f046f7b4a876fdda58da0a"];
+      ids.forEach(function(id){var d=document.getElementById(id);if(d){var c=echarts.getInstanceByDom(d);if(c)c.resize();}});
+    },50);
+  }
+}
+const EMP=[{"姓名": "白音雕", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "铆工", "多技能工种": "钳工", "技能总项数": 2}, {"姓名": "宾珊丹", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "不锈钢TIG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "蔡彬", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "碳钢TIG焊、钳工", "技能总项数": 3}, {"姓名": "曹超林", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "铆工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "曾鹏杰", "人事归属": "铝合金", "班组": "质量管理部（钢构件）", "现岗位": "焊工", "多技能工种": "铝合金车间钳工、碳钢MAG焊", "技能总项数": 3}, {"姓名": "陈埠", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金MIG焊", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "陈浩", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "铝合金TIG焊工", "多技能工种": "碳钢MAG焊、不锈钢MAG焊", "技能总项数": 3}, {"姓名": "陈欢", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊、碳钢MAG焊、美国船级社铝合金认证、挪威船级社铝合金认证", "技能总项数": 5}, {"姓名": "陈南顺", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜二班", "现岗位": "钳工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "陈攀", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "碳钢MAG焊、铝合金TIG焊", "技能总项数": 3}, {"姓名": "陈宇", "人事归属": "钢构件", "班组": "钢构件备料工段光冲班", "现岗位": "数控操作工（折弯）", "多技能工种": "数控操作（平板）、数控操作（坡口）", "技能总项数": 3}, {"姓名": "陈岳辉", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "钳工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "陈铸安", "人事归属": "铝合金", "班组": "铝合金端部件工段二班", "现岗位": "铝合金MIG焊工", "多技能工种": "碳钢MAG焊、铝合金TIG焊", "技能总项数": 3}, {"姓名": "陈宗保", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "程先标", "人事归属": "钢构件", "班组": "钢构件油箱工段风电油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "戴冬元", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "不锈钢MAG焊工", "多技能工种": "铆工", "技能总项数": 2}, {"姓名": "戴进", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "焊工", "多技能工种": "钳工", "技能总项数": 2}, {"姓名": "邓良", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "邓元星", "人事归属": "铝合金", "班组": "钢构件油箱工段风电油箱班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊、碳钢MAG焊、美国船级社铝合金认证、挪威船级社铝合金认证", "技能总项数": 5}, {"姓名": "董春义", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "铆工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "杜强", "人事归属": "钢构件", "班组": "钢构件风柜工段配件班", "现岗位": "铆工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "樊雄", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "钳工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "冯杰", "人事归属": "铝合金", "班组": "钢构件油箱工段风电油箱班", "现岗位": "铝合金MIG焊工", "多技能工种": "钳工", "技能总项数": 2}, {"姓名": "付潇", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "钳工", "多技能工种": "铝合金TIG焊、铝合金MIG焊", "技能总项数": 3}, {"姓名": "付尧", "人事归属": "铝合金", "班组": "铝合金端部件工段二班", "现岗位": "铝合金MIG焊工", "多技能工种": "机器人焊", "技能总项数": 2}, {"姓名": "傅冠俊", "人事归属": "铝合金", "班组": "铝合金下料机加工段机加班", "现岗位": "数控操作工（加工中心）", "多技能工种": "碳钢MAG焊、碳钢TIG焊、IGM机器人焊", "技能总项数": 4}, {"姓名": "甘维", "人事归属": "钢构件", "班组": "钢构件柜体工段车架班", "现岗位": "铆工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "高峰", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "钳工、碳钢MAG焊", "技能总项数": 3}, {"姓名": "顾俊", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "碳钢TIG焊工", "多技能工种": "不锈钢TIG焊", "技能总项数": 2}, {"姓名": "郭广成", "人事归属": "铝合金", "班组": "钢构件备料工段下料班", "现岗位": "数控操作工（等离子）", "多技能工种": "数控操作工（激光）", "技能总项数": 2}, {"姓名": "郭海宾", "人事归属": "钢构件", "班组": "钢构件油箱工段风电油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢TIG焊", "技能总项数": 2}, {"姓名": "郭杰", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "钳工", "多技能工种": "铝合金MIG焊工", "技能总项数": 2}, {"姓名": "郭靖", "人事归属": "钢构件", "班组": "钢构件油箱工段风电油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "碳钢TIG焊", "技能总项数": 2}, {"姓名": "何群", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "何雄", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "铆工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "何杨", "人事归属": "钢构件", "班组": "钢构件备料工段下料班", "现岗位": "数控操作工（校平）", "多技能工种": "数控操作工（激光）", "技能总项数": 2}, {"姓名": "何云", "人事归属": "铝合金", "班组": "铝合金下料机加工段机加班", "现岗位": "数控操作工（加工中心）", "多技能工种": "钳工", "技能总项数": 2}, {"姓名": "贺科", "人事归属": "钢构件", "班组": "钢构件风柜工段配件班", "现岗位": "铆工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "贺清明", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊、不锈钢MAG焊", "技能总项数": 3}, {"姓名": "贺文韬", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊、铆工", "技能总项数": 3}, {"姓名": "贺喜", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "机器人焊工", "多技能工种": "碳钢MAG焊、美国船级社铝合金认证、挪威船级社铝合金认证、铝合金TIG焊", "技能总项数": 5}, {"姓名": "贺啸云", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "铆工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "贺雪龙", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "钳工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "贺志诚", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "不锈钢TIG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "贺志明", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "铆工", "多技能工种": "钳工", "技能总项数": 2}, {"姓名": "胡斌", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金MIG焊工", "多技能工种": "数控操作（备料机加）、铝合金TIG焊", "技能总项数": 3}, {"姓名": "胡国辉", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊、不锈钢MAG焊", "技能总项数": 3}, {"姓名": "胡豪", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "胡亮", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "胡文军", "人事归属": "铝合金", "班组": "铝合金下料机加工段下料成型班", "现岗位": "数控操作工（水切割）", "多技能工种": "圆锯机", "技能总项数": 2}, {"姓名": "胡潇", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "胡晓虎", "人事归属": "钢构件", "班组": "钢构件柜体工段车架班", "现岗位": "碳钢MAG焊工", "多技能工种": "碳钢TIG焊", "技能总项数": 2}, {"姓名": "胡亚雄", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "黄奔", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "黄晶", "人事归属": "钢构件", "班组": "钢构件备料工段光冲班", "现岗位": "数控操作工（平板）", "多技能工种": "数控操作（折弯）", "技能总项数": 2}, {"姓名": "黄鹏", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "黄岳锋", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "钳工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "蒋胜虹", "人事归属": "钢构件", "班组": "钢构件柜体工段车架班", "现岗位": "铆工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "蒋学斌", "人事归属": "铝合金", "班组": "铝合金下料机加工段下料成型班", "现岗位": "数控操作工（步冲）", "多技能工种": "数控操作（坡口）、铆工", "技能总项数": 3}, {"姓名": "金凡", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊、碳钢MAG焊", "技能总项数": 3}, {"姓名": "匡武姿", "人事归属": "钢构件", "班组": "钢构件组装工段装配一班", "现岗位": "不锈钢TIG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "雷双双", "人事归属": "钢构件", "班组": "钢构件备料工段下料班", "现岗位": "数控操作工（等离子）", "多技能工种": "数控操作（激光）", "技能总项数": 2}, {"姓名": "李方春", "人事归属": "铝合金", "班组": "铝合金端部件工段二班", "现岗位": "钳工", "多技能工种": "数控操作（折弯）", "技能总项数": 2}, {"姓名": "李怀东", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "李江", "人事归属": "铝合金", "班组": "铝合金下料机加工段下料成型班", "现岗位": "折弯工", "多技能工种": "水切割", "技能总项数": 2}, {"姓名": "李劲松", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "钳工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "李俊领", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊、碳钢TIG焊", "技能总项数": 3}, {"姓名": "李葵", "人事归属": "铝合金", "班组": "铝合金端部件工段二班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊、碳钢MAG焊、钳工", "技能总项数": 4}, {"姓名": "李龙", "人事归属": "铝合金", "班组": "铝合金下料机加工段机加班", "现岗位": "数控操作工（加工中心）", "多技能工种": "压型（风柜）、IGM机器人焊", "技能总项数": 3}, {"姓名": "李名福", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "铆工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "李明", "人事归属": "钢构件", "班组": "钢构件油箱工段风电油箱班", "现岗位": "碳钢MAG焊", "多技能工种": "碳钢TIG焊、不锈钢MAG焊、不锈钢TIG焊、叶轮机器人自动焊", "技能总项数": 5}, {"姓名": "李巧华", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "数控操作（备料机加）", "技能总项数": 2}, {"姓名": "李文", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "李修良", "人事归属": "钢构件", "班组": "钢构件风柜工段配件班", "现岗位": "不锈钢MAG焊工", "多技能工种": "数控操作（步冲）、碳钢MAG焊、铝合金MIG焊", "技能总项数": 4}, {"姓名": "李雪峰", "人事归属": "铝合金", "班组": "铝合金端部件工段二班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "李阳", "人事归属": "铝合金", "班组": "铝合金下料机加工段下料成型班", "现岗位": "数控操作工（水切割）", "多技能工种": "钳工、IGM机器人焊", "技能总项数": 3}, {"姓名": "李赟鋆", "人事归属": "铝合金", "班组": "铝合金端部件工段二班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "李中庆", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "不锈钢TIG焊工", "多技能工种": "碳钢TIG焊", "技能总项数": 2}, {"姓名": "廖才强", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "美国船级社铝合金认证、挪威船级社铝合金认证、铝合金TIG焊", "技能总项数": 4}, {"姓名": "廖坚兵", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "凌静", "人事归属": "钢构件", "班组": "钢构件风柜工段车体班", "现岗位": "焊工", "多技能工种": "钳工", "技能总项数": 2}, {"姓名": "凌泽明", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜二班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "刘灯亮", "人事归属": "铝合金", "班组": "铝合金下料机加工段机加班", "现岗位": "数控操作工（加工中心）", "多技能工种": "搅拌摩擦焊", "技能总项数": 2}, {"姓名": "刘杰", "人事归属": "钢构件", "班组": "钢构件备料工段下料班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "刘梁", "人事归属": "铝合金", "班组": "铝合金端部件工段二班", "现岗位": "钳工", "多技能工种": "铝合金MIG焊、铝合金TIG焊", "技能总项数": 3}, {"姓名": "刘林", "人事归属": "钢构件", "班组": "钢构件备料工段光冲班", "现岗位": "数控操作工（激光）", "多技能工种": "数控操作（等离子）、数控操作（坡口）", "技能总项数": 3}, {"姓名": "刘林", "人事归属": "铝合金", "班组": "钢构件油箱工段机车油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "钳工、铝合金MIG焊、电工", "技能总项数": 4}, {"姓名": "刘美文", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "碳钢TIG焊工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "刘孟君", "人事归属": "铝合金", "班组": "钢构件油箱工段风电油箱班", "现岗位": "钳工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "刘胜强", "人事归属": "铝合金", "班组": "钢构件油箱工段机车油箱班", "现岗位": "机器人焊工", "多技能工种": "数控操作（水切割）、搅拌摩擦焊", "技能总项数": 3}, {"姓名": "刘伟", "人事归属": "钢构件", "班组": "钢构件备料工段下料班", "现岗位": "数控操作工（等离子）", "多技能工种": "数控操作（激光）", "技能总项数": 2}, {"姓名": "刘卫军", "人事归属": "钢构件", "班组": "钢构件组装工段装配一班", "现岗位": "装配钳工", "多技能工种": "铆工", "技能总项数": 2}, {"姓名": "刘文贝", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "刘小聪", "人事归属": "铝合金", "班组": "铝合金下料机加工段下料成型班", "现岗位": "折弯工", "多技能工种": "水切割", "技能总项数": 2}, {"姓名": "刘雨", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "铝合金TIG焊、碳钢TIG焊、机器人焊", "技能总项数": 4}, {"姓名": "刘主", "人事归属": "钢构件", "班组": "钢构件柜体工段车架班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "刘卓璐", "人事归属": "铝合金", "班组": "钢构件备料工段光冲班", "现岗位": "数控操作工（激光）", "多技能工种": "钳工、铝合金MIG焊、数控操作（坡口）", "技能总项数": 4}, {"姓名": "柳桂林", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜二班", "现岗位": "铝合金TIG焊工", "多技能工种": "钳工、铝合金MIG焊", "技能总项数": 3}, {"姓名": "龙荣华", "人事归属": "钢构件", "班组": "钢构件柜体工段车架班", "现岗位": "铆工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "罗杜", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "铝合金MIG焊", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "罗理振", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "铆工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "罗亦海", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "碳钢MAG焊、碳钢TIG焊、不锈钢MAG焊", "技能总项数": 4}, {"姓名": "罗正新", "人事归属": "钢构件", "班组": "钢构件风柜工段风筒班", "现岗位": "碳钢MAG焊工", "多技能工种": "碳钢TIG焊、TIG焊工", "技能总项数": 3}, {"姓名": "梅建华", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "铆工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "明朋", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "钳工", "多技能工种": "铝合金焊工、碳钢MAG焊", "技能总项数": 3}, {"姓名": "宁杰", "人事归属": "铝合金", "班组": "铝合金端部件工段二班", "现岗位": "铝合金MIG焊", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "宁鹏程", "人事归属": "铝合金", "班组": "铝合金下料机加工段机加班", "现岗位": "数控操作工（FOOKE）", "多技能工种": "数控操作工（加工中心）", "技能总项数": 2}, {"姓名": "宁志凯", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜二班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "潘长青", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "彭旺", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "彭要", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "碳钢MAG焊、铝合金TIG焊", "技能总项数": 3}, {"姓名": "漆伟", "人事归属": "钢构件", "班组": "钢构件柜体工段车架班", "现岗位": "不锈钢MAG焊工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "齐升民", "人事归属": "铝合金", "班组": "钢构件油箱工段机车油箱班", "现岗位": "钳工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "齐升志", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "铆工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "齐文武", "人事归属": "铝合金", "班组": "铝合金端部件工段二班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊、碳钢MAG焊、碳钢TIG焊、钳工、电工", "技能总项数": 6}, {"姓名": "邱林", "人事归属": "钢构件", "班组": "钢构件组装工段装配一班", "现岗位": "装配钳工", "多技能工种": "数控操作（步冲）、不锈钢MAG焊", "技能总项数": 3}, {"姓名": "任涛", "人事归属": "钢构件", "班组": "钢构件风柜工段配件班", "现岗位": "碳钢MAG焊工", "多技能工种": "机器人焊", "技能总项数": 2}, {"姓名": "施剑伟", "人事归属": "钢构件", "班组": "钢构件柜体工段车架班", "现岗位": "钳工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "史纯军", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "宋才利", "人事归属": "钢构件", "班组": "钢构件备料工段下料班", "现岗位": "数控操作工（激光）", "多技能工种": "钳工、激光培训", "技能总项数": 3}, {"姓名": "宋宇波", "人事归属": "钢构件", "班组": "钢构件风柜工段配件班", "现岗位": "碳钢MAG焊工", "多技能工种": "机器人焊", "技能总项数": 2}, {"姓名": "苏杰根", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金TIG焊工", "多技能工种": "碳钢MAG焊、铝合金MIG焊", "技能总项数": 3}, {"姓名": "孙良", "人事归属": "铝合金", "班组": "钢构件柜体工段车架班", "现岗位": "数控工", "多技能工种": "不锈钢MAG焊、钳工", "技能总项数": 3}, {"姓名": "谭彪", "人事归属": "铝合金", "班组": "铝合金端部件工段二班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "谭芳芳", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "不锈钢TIG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "谭泉", "人事归属": "钢构件", "班组": "钢构件备料工段光冲班", "现岗位": "数控操作工（平板）", "多技能工种": "数控操作（步冲）、数控操作（坡口）", "技能总项数": 3}, {"姓名": "汤博文", "人事归属": "铝合金", "班组": "钢构件备料工段下料班", "现岗位": "数控操作工（折弯）", "多技能工种": "钳工", "技能总项数": 2}, {"姓名": "汤伟", "人事归属": "钢构件", "班组": "钢构件柜体工段车架班", "现岗位": "碳钢MAG焊工", "多技能工种": "碳钢TIG焊", "技能总项数": 2}, {"姓名": "唐超", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "碳钢TIG焊工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "唐持", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "不锈钢MAG焊工", "多技能工种": "不锈钢TIG焊", "技能总项数": 2}, {"姓名": "唐攀", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "唐新明", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "碳钢MAG焊、碳钢TIG焊、铝合金TIG焊、美国船级社铝合金认证、挪威船级社铝合金认证", "技能总项数": 6}, {"姓名": "陶淦江", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "碳钢TIG焊", "技能总项数": 2}, {"姓名": "陶社刚", "人事归属": "钢构件", "班组": "钢构件组装工段装配一班", "现岗位": "装配钳工", "多技能工种": "铆工", "技能总项数": 2}, {"姓名": "汪传奇", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "钳工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "汪权卫", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "铆工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "汪宇超", "人事归属": "钢构件", "班组": "钢构件油箱工段风电油箱班", "现岗位": "不锈钢MAG焊工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "王刚", "人事归属": "钢构件", "班组": "钢构件组装工段装配一班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "王强", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜二班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "王伟", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "碳钢MAG焊、美国船级社铝合金认证、挪威船级社铝合金认证", "技能总项数": 4}, {"姓名": "王志和", "人事归属": "钢构件", "班组": "铝合金下料机加工段下料成型班", "现岗位": "数控操作工（拉丝）", "多技能工种": "铆工、锯床", "技能总项数": 3}, {"姓名": "王治国", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "文华", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "铆工", "多技能工种": "油漆", "技能总项数": 2}, {"姓名": "文科", "人事归属": "钢构件", "班组": "钢构件风柜工段配件班", "现岗位": "铆工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "邬兴发", "人事归属": "钢构件", "班组": "钢构件组装工段装配一班", "现岗位": "装配钳工", "多技能工种": "铆工", "技能总项数": 2}, {"姓名": "吴会词", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "钳工", "多技能工种": "数控操作（备料机加）", "技能总项数": 2}, {"姓名": "吴家旺", "人事归属": "钢构件", "班组": "钢构件油箱工段风电油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "吴杰", "人事归属": "铝合金", "班组": "铝合金端部件工段二班", "现岗位": "钳工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "吴鹏", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "吴巍", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "夏波", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "碳钢MAG焊工", "多技能工种": "碳钢TIG焊、铝合金MIG焊、不锈钢MAG焊、铝合金TIG焊", "技能总项数": 5}, {"姓名": "夏峰", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "铆工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "夏衡", "人事归属": "钢构件", "班组": "钢构件组装工段装配一班", "现岗位": "装配钳工", "多技能工种": "铆工", "技能总项数": 2}, {"姓名": "夏黎", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "铆工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "向建平", "人事归属": "钢构件", "班组": "钢构件油箱工段风电油箱班", "现岗位": "铆工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "肖武洋", "人事归属": "钢构件", "班组": "钢构件备料工段下料班", "现岗位": "数控操作工（等离子）", "多技能工种": "数控操作（火焰）、数控操作工（激光）", "技能总项数": 3}, {"姓名": "谢德云", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜二班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "谢建红", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "熊香冠", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "铆工", "多技能工种": "钳工", "技能总项数": 2}, {"姓名": "徐海民", "人事归属": "铝合金", "班组": "钢构件风柜工段风筒班", "现岗位": "数控操作工（压型）", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "徐术", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "铝合金MIG焊", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "徐洋", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "许川川", "人事归属": "钢构件", "班组": "钢构件风柜工段风筒班", "现岗位": "碳钢MAG焊工", "多技能工种": "碳钢TIG焊、（发那科机器人）叶轮机器人自动焊", "技能总项数": 3}, {"姓名": "许君", "人事归属": "钢构件", "班组": "钢构件油箱工段试压班", "现岗位": "碳钢TIG焊工", "多技能工种": "碳钢MAG焊、铆工", "技能总项数": 3}, {"姓名": "薛峰", "人事归属": "铝合金", "班组": "铝合金下料机加工段下料成型班", "现岗位": "数控操作工（步冲）", "多技能工种": "数控操作（折弯）", "技能总项数": 2}, {"姓名": "言湖", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "铆工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "言江浩", "人事归属": "钢构件", "班组": "钢构件柜体工段车架班", "现岗位": "碳钢MAG焊工", "多技能工种": "碳钢TIG焊", "技能总项数": 2}, {"姓名": "言靖", "人事归属": "钢构件", "班组": "钢构件组装工段装配一班", "现岗位": "装配钳工", "多技能工种": "不锈钢TIG焊", "技能总项数": 2}, {"姓名": "言礼仁", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "不锈钢MAG焊工", "多技能工种": "不锈钢TIG焊", "技能总项数": 2}, {"姓名": "言争良", "人事归属": "钢构件", "班组": "质量管理部（钢构件）", "现岗位": "不锈钢MAG焊工", "多技能工种": "不锈钢TIG焊、碳钢MAG焊、铆工、电阻焊", "技能总项数": 5}, {"姓名": "阳帆", "人事归属": "铝合金", "班组": "铝合金下料机加工段机加班", "现岗位": "搅拌摩擦焊工", "多技能工种": "钳工、菊川数控机床、中捷数控机床", "技能总项数": 4}, {"姓名": "杨海彬", "人事归属": "钢构件", "班组": "钢构件备料工段下料班", "现岗位": "数控操作工（等离子）", "多技能工种": "数控操作（激光）", "技能总项数": 2}, {"姓名": "杨君", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "铆工", "多技能工种": "不锈钢MAG焊、碳钢MAG焊工", "技能总项数": 3}, {"姓名": "杨磊", "人事归属": "钢构件", "班组": "钢构件备料工段下料班", "现岗位": "数控操作工（等离子）", "多技能工种": "数控操作（激光）、数控操作工（折弯）", "技能总项数": 3}, {"姓名": "杨威", "人事归属": "钢构件", "班组": "钢构件风柜工段风筒班", "现岗位": "碳钢MAG焊工", "多技能工种": "碳钢TIG焊、TIG焊", "技能总项数": 3}, {"姓名": "杨喜", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "铆工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "杨赞", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "杨钟", "人事归属": "钢构件", "班组": "钢构件风柜工段配件班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "易可可", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "铆工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "殷浩", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊工、不锈钢MAG焊", "技能总项数": 3}, {"姓名": "尹盼星", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "钳工、铝合金TIG焊", "技能总项数": 3}, {"姓名": "尹清华", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "铆工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "尹双福", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "铆工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "余昌", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜二班", "现岗位": "铝合金TIG焊", "多技能工种": "钛合金TIG焊、MIG焊", "技能总项数": 3}, {"姓名": "余靖", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "不锈钢MAG焊工", "多技能工种": "铆工", "技能总项数": 2}, {"姓名": "袁超", "人事归属": "钢构件", "班组": "钢构件备料工段光冲班", "现岗位": "数控操作工（折弯）", "多技能工种": "数控操作（平板）", "技能总项数": 2}, {"姓名": "袁超", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "袁辉", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "钳工、铝合金TIG焊", "技能总项数": 3}, {"姓名": "袁建新", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊、铆工", "技能总项数": 3}, {"姓名": "袁勇", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "碳钢TIG焊、铝合金MIG焊、电工", "技能总项数": 4}, {"姓名": "袁源", "人事归属": "钢构件", "班组": "钢构件风柜工段风筒班", "现岗位": "碳钢MAG焊工", "多技能工种": "碳钢TIG焊、（发那科机器人）叶轮机器人自动焊", "技能总项数": 3}, {"姓名": "袁岳", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "张传文", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "钳工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "张果", "人事归属": "钢构件", "班组": "钢构件柜体工段车架班", "现岗位": "碳钢MAG焊工", "多技能工种": "碳钢TIG焊", "技能总项数": 2}, {"姓名": "张洪剑", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "碳钢TIG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "张华", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "张惠强", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "张亮", "人事归属": "钢构件", "班组": "钢构件备料工段下料班", "现岗位": "数控操作工（火焰）", "多技能工种": "数控操作工（激光）", "技能总项数": 2}, {"姓名": "张林", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "碳钢MAG焊工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "张平", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "铆工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "张瞧", "人事归属": "铝合金", "班组": "铝合金端部件工段二班", "现岗位": "钳工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "张胜风", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "铝合金MIG焊", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "张文平", "人事归属": "钢构件", "班组": "钢构件备料工段下料班", "现岗位": "数控操作工（激光）", "多技能工种": "数控操作（等离子）", "技能总项数": 2}, {"姓名": "张耀华", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜二班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "张志勇", "人事归属": "铝合金", "班组": "钢构件油箱工段风电油箱班", "现岗位": "铝合金MIG焊工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "赵俊杰", "人事归属": "钢构件", "班组": "钢构件风柜工段配件班", "现岗位": "碳钢MAG焊工", "多技能工种": "铝合金MIG焊、钳工、铝焊", "技能总项数": 4}, {"姓名": "郑喜", "人事归属": "钢构件", "班组": "钢构件油箱工段机车油箱班", "现岗位": "铆工", "多技能工种": "钻床", "技能总项数": 2}, {"姓名": "郑扬", "人事归属": "钢构件", "班组": "钢构件备料工段光冲班", "现岗位": "数控操作工（激光）", "多技能工种": "铝合金TIG焊、数控操作（等离子）", "技能总项数": 3}, {"姓名": "钟伟华", "人事归属": "铝合金", "班组": "钢构件油箱工段风电油箱班", "现岗位": "碳钢MAG焊工", "多技能工种": "机器人焊", "技能总项数": 2}, {"姓名": "周彬", "人事归属": "铝合金", "班组": "钢构件油箱工段风电油箱班", "现岗位": "铝合金MIG焊工", "多技能工种": "不锈钢MAG焊、碳钢MAG焊", "技能总项数": 3}, {"姓名": "周海云", "人事归属": "铝合金", "班组": "铝合金端部件工段二班", "现岗位": "铝合金MIG焊工", "多技能工种": "数控操作（水切割）、铝合金TIG焊", "技能总项数": 3}, {"姓名": "周虎", "人事归属": "钢构件", "班组": "钢构件油箱工段风电油箱班", "现岗位": "铆工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "周坚", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "周建国", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "周建华", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜二班", "现岗位": "钳工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "周俊光", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "铆工", "多技能工种": "不锈钢MAG焊", "技能总项数": 2}, {"姓名": "周炼", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "钳工", "多技能工种": "铝合金MIG焊工", "技能总项数": 2}, {"姓名": "周敏", "人事归属": "钢构件", "班组": "钢构件柜体工段碳钢柜体班", "现岗位": "不锈钢MAG焊工", "多技能工种": "不锈钢TIG焊、铆工", "技能总项数": 3}, {"姓名": "周思", "人事归属": "铝合金", "班组": "铝合金端部件工段二班", "现岗位": "铝合金TIG焊工", "多技能工种": "铝合金MIG焊", "技能总项数": 2}, {"姓名": "周先波", "人事归属": "铝合金", "班组": "铝合金大部件工段一班", "现岗位": "铝合金MIG焊", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "周亚", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "钳工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "周舟", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "钳工、铝合金TIG焊、美国船级社铝合金认证、挪威船级社铝合金认证", "技能总项数": 5}, {"姓名": "朱华强", "人事归属": "铝合金", "班组": "铝合金大部件工段屏柜一班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊、钳工", "技能总项数": 3}, {"姓名": "朱剑文", "人事归属": "钢构件", "班组": "钢构件组装工段装配一班", "现岗位": "装配钳工", "多技能工种": "不锈钢MAG焊、铆工", "技能总项数": 3}, {"姓名": "朱凯韬", "人事归属": "钢构件", "班组": "钢构件备料工段下料班", "现岗位": "数控操作工（坡口）", "多技能工种": "铆工", "技能总项数": 2}, {"姓名": "朱锐新", "人事归属": "铝合金", "班组": "铝合金端部件工段二班", "现岗位": "铝合金MIG焊工", "多技能工种": "铝合金TIG焊", "技能总项数": 2}, {"姓名": "朱文彬", "人事归属": "铝合金", "班组": "钢构件油箱工段风电油箱班", "现岗位": "钳工", "多技能工种": "碳钢MAG焊", "技能总项数": 2}, {"姓名": "朱瑶", "人事归属": "铝合金", "班组": "铝合金组装工段组装一班", "现岗位": "机器人焊工", "多技能工种": "铝合金MIG焊、碳钢MAG焊、手持激光焊、美国船级社铝合金认证、挪威船级社铝合金认证", "技能总项数": 6}, {"姓名": "朱毅", "人事归属": "钢构件", "班组": "钢构件备料工段下料班", "现岗位": "数控操作工（等离子）", "多技能工种": "数控操作（平板）、数控操作工（激光）", "技能总项数": 3}, {"姓名": "祝曙", "人事归属": "铝合金", "班组": "铝合金端部件工段一班", "现岗位": "铝合金MIG焊工", "多技能工种": "碳钢MAG焊、铝合金TIG焊", "技能总项数": 3}, {"姓名": "邹美慧", "人事归属": "钢构件", "班组": "钢构件柜体工段不锈钢柜体班", "现岗位": "不锈钢MAG焊工", "多技能工种": "不锈钢TIG焊", "技能总项数": 2}];
+let curDept='',minSkill=0;
+function getInitial(n){return n?n[0]:'?';}
+function getAvColor(n){
+  var cs=[['#1890ff','#36cfc9'],['#722ed1','#eb2f96'],['#52c41a','#a0d911'],
+          ['#fa8c16','#fadb14'],['#f5222d','#fa541c'],['#13c2c2','#1890ff']];
+  return cs[(n.charCodeAt(0)||0)%cs.length];
+}
+function skillTags(s){
+  if(!s||s==='nan'||!s.trim()) return '<span style="color:#4a6a8a;font-size:12px">暂无记录</span>';
+  return s.replace(/、/g,',').replace(/；/g,',').split(',')
+    .map(x=>x.trim()).filter(x=>x.length>0).map(x=>`<span class="stag">${x}</span>`).join('');
+}
+function renderCard(e){
+  var cc=getAvColor(e['姓名']),dc=e['人事归属']==='钢构件'?'#36cfc9':'#52c41a';
+  return `<div class="ec">
+    <div class="eh">
+      <div class="av" style="background:linear-gradient(135deg,${cc[0]},${cc[1]})">${getInitial(e['姓名'])}</div>
+      <div><div class="en">${e['姓名']}</div><div class="ed" style="color:${dc}">● ${e['人事归属']||'—'}</div></div>
+      <div class="sc">技能合计 ${e['技能总项数']} 项</div>
+    </div>
+    <div class="ei">
+      <div class="ii"><div class="ik">人事归属</div><div class="iv" style="color:${dc}">${e['人事归属']||'—'}</div></div>
+      <div class="ii"><div class="ik">班 组</div><div class="iv">${e['班组']||'—'}</div></div>
+      <div class="ii"><div class="ik">现 岗 位</div><div class="iv">${e['现岗位']||'—'}</div></div>
+      <div class="ii"><div class="ik">技能总项数</div><div class="iv" style="color:#1890ff;font-weight:700;font-size:15px">${e['技能总项数']} 项（含本岗）</div></div>
+      <div class="ii full"><div class="ik">新增多技能工种</div><div class="stags">${skillTags(e['多技能工种'])}</div></div>
+    </div>
+  </div>`;
+}
+function renderList(list){
+  var ri=document.getElementById('rinfo'),rl=document.getElementById('rlist');
+  if(!list.length){rl.innerHTML='<div class="empty"><div class="ico">🔍</div><p>未找到匹配的员工信息</p></div>';ri.innerHTML='未找到匹配结果';return;}
+  ri.innerHTML='共找到 <span>'+list.length+'</span> 名员工';
+  rl.innerHTML=list.map(renderCard).join('');
+}
+function getFiltered(){
+  var kw=document.getElementById('si').value.trim();
+  return EMP.filter(function(e){
+    return(!kw||(e['姓名']&&e['姓名'].includes(kw)))&&(!curDept||e['人事归属']===curDept)&&(!minSkill||e['技能总项数']>=minSkill);
+  });
+}
+function doSearch(){renderList(getFiltered());}
+function clearSearch(){
+  document.getElementById('si').value='';curDept='';minSkill=0;
+  document.querySelectorAll('.ftag').forEach(function(t){t.classList.toggle('active',t.dataset.dept==='');});
+  renderList(EMP);
+}
+document.querySelectorAll('.ftag').forEach(function(t){
+  t.addEventListener('click',function(){
+    document.querySelectorAll('.ftag').forEach(function(x){x.classList.remove('active');});
+    t.classList.add('active');
+    if(t.dataset.dept!==undefined){curDept=t.dataset.dept;minSkill=0;}
+    else if(t.dataset.skill){minSkill=parseInt(t.dataset.skill);curDept='';}
+    renderList(getFiltered());
+  });
+});
+document.getElementById('si').addEventListener('keydown',function(e){if(e.key==='Enter')doSearch();});
+renderList(EMP);
+</script>
+</body>
+</html>
