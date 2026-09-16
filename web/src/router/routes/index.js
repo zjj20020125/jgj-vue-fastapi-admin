@@ -320,6 +320,15 @@ export const basicRoutes = [
           icon: 'carbon:document',
         },
       },
+      // 技术工具类
+      {
+        name: 'OAToolsBomProcess',
+        path: 'bom-process',
+        component: () => import('@/views/oa/tools/pages/bom-process.vue'),
+        meta: {
+          title: 'BOM 表处理',
+        },
+      },
       // PDF 工具类
       {
         name: 'OAToolsPDFMergeSplit',

@@ -5,7 +5,7 @@ import equipmentApi from '@/api/equipment';
 import fixedAssetApi from '@/api/fixed_asset';
 const activeTab = ref('overview');
 const loading = ref(false);
-const biUrl = ref('http://172.16.10.45:9080/#/de-link/Wj1bfC85');
+const biUrl = ref('https://3kmkmrqr.html2.link/');
 const isFullscreen = ref(false);
 const biContainerRef = ref(null);
 
@@ -14,6 +14,10 @@ function handleTabChange(tab) {
   if (tab === 'equipment') loadAssetList();
   if (tab === 'repair') loadRepairList();
   if (tab === 'apply') loadApplyList();
+}
+
+function openBiReport() {
+  window.open(biUrl.value, '_blank');
 }
 
 function toggleFullscreen() {
@@ -486,31 +490,15 @@ onMounted(() => {
 
     <el-tabs v-model="activeTab" @tab-change="handleTabChange">
       <el-tab-pane label="总览" name="overview">
-        <div class="bi-iframe-wrapper">
-          <div class="bi-iframe-header">
-            <span class="bi-title">BI报表总览</span>
-            <el-button 
-              link 
-              @click="toggleFullscreen"
-              class="fullscreen-btn"
-              :title="isFullscreen ? '退出全屏' : '全屏显示'"
-            >
-              <svg v-if="!isFullscreen" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
-              </svg>
-              <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
-              </svg>
-            </el-button>
+        <div class="bi-jump-card">
+          <div class="bi-jump-icon">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+            </svg>
           </div>
-          <div ref="biContainerRef" class="bi-iframe-container" :class="{ 'fullscreen': isFullscreen }">
-            <iframe 
-              :src="biUrl" 
-              class="bi-iframe"
-              frameborder="0"
-              allowfullscreen
-            ></iframe>
-          </div>
+          <h3 class="bi-jump-title">IT设备资产BI看板</h3>
+          <p class="bi-jump-desc">BI 报表由外部平台托管，点击下方按钮在新窗口打开</p>
+          <el-button type="primary" size="large" @click="openBiReport">在新窗口打开 BI 看板</el-button>
         </div>
       </el-tab-pane>
 
@@ -876,6 +864,32 @@ onMounted(() => {
   font-size: 14px;
   color: #999;
   margin: 0;
+}
+.bi-jump-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 60px 20px;
+  background: #fff;
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  min-height: 400px;
+}
+.bi-jump-icon {
+  color: #667eea;
+}
+.bi-jump-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #303133;
+}
+.bi-jump-desc {
+  margin: 0;
+  font-size: 14px;
+  color: #909399;
 }
 .bi-iframe-wrapper {
   border: 1px solid #ebeef5;

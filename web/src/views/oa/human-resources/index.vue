@@ -11,22 +11,45 @@
         <span>{{ isFullscreen ? '退出全屏' : '全屏显示' }}</span>
       </button>
     </div>
-    <iframe 
-      :src="iframeUrl" 
+    <div v-if="loading" class="hr-loading">
+      <div class="hr-loading-spinner"></div>
+      <span>加载中...</span>
+    </div>
+    <iframe
+      v-if="htmlContent"
+      :srcdoc="htmlContent"
       class="hr-iframe"
       frameborder="0"
       allowfullscreen
+      @load="onIframeLoad"
     ></iframe>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, onMounted, onUnmounted } from 'vue'
 
-const route = useRoute()
-const iframeUrl = computed(() => route.meta?.externalUrl || 'http://172.16.10.45:9080/#/de-link/AVTPtF4j')
+const htmlContent = ref('')
+const loading = ref(true)
 const isFullscreen = ref(false)
+
+const HTML_URL = '/oa/peopleV3.html'
+
+const onIframeLoad = () => {
+  loading.value = false
+}
+
+const loadHtml = async () => {
+  loading.value = true
+  try {
+    const res = await fetch(HTML_URL)
+    htmlContent.value = await res.text()
+  } catch (e) {
+    console.error('加载人力资源看板失败:', e)
+  } finally {
+    loading.value = false
+  }
+}
 
 const toggleFullscreen = async () => {
   if (!document.fullscreenElement) {
@@ -44,6 +67,7 @@ const handleFullscreenChange = () => {
 
 onMounted(() => {
   document.addEventListener('fullscreenchange', handleFullscreenChange)
+  loadHtml()
 })
 
 onUnmounted(() => {
@@ -99,8 +123,36 @@ onUnmounted(() => {
   }
 }
 
+.hr-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  z-index: 10;
+  color: #909399;
+  font-size: 14px;
+}
+
+.hr-loading-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #e4e7ed;
+  border-top-color: #409eff;
+  border-radius: 50%;
+  animation: hr-spin 0.8s linear infinite;
+}
+
+@keyframes hr-spin {
+  to { transform: rotate(360deg); }
+}
+
 .hr-iframe {
   width: 100%;
   height: 100%;
+  border: none;
 }
 </style>

@@ -75,6 +75,16 @@ export default {
     },
     // Excel 工具类
     {
+      name: 'OAToolsBomProcess',
+      path: 'bom-process',
+      component: () => import('@/views/oa/tools/pages/bom-process.vue'),
+      isHidden: true,
+      meta: {
+        title: 'BOM 表处理',
+        keepAlive: false,
+      },
+    },
+    {
       name: 'OAToolsExcelProcess',
       path: 'excel-process',
       component: () => import('@/views/oa/tools/pages/excel-process.vue'),

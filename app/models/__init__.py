@@ -13,3 +13,4 @@ from .equipment import OfficeEquipment, EquipmentRepair, EquipmentApply
 from .fixed_asset import AssetCategoryDict, FixedAsset
 from .quotation import QuotationProduct
 from .process_change import ProcessChangeMain, ProcessChangeItem
+from .bom import BomFlowRule, MaterialMaster, MaterialGroupDict

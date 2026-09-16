@@ -49,6 +49,7 @@ def make_middlewares():
                 "/openapi.json",
                 "/api/v1/agv-proxy",
                 "/api/v1/tools/pdf",
+                "/api/v1/bom/convert",
             ],
         ),
     ]
@@ -738,12 +739,12 @@ async def init_piecework_menu():
                 piecework_menu = await Menu.create(
                     menu_type=MenuType.MENU,
                     name="计件工资",
-                    path="https://chat.z.ai/space/d19f964c3gn0-art",
+                    path="jijian",
                     order=4,
                     parent_id=oa_menu.id,
                     icon="material-symbols:payments",
                     is_hidden=False,
-                    component="",
+                    component="/oa/jijian",
                     keepalive=False,
                 )
 
@@ -757,9 +758,9 @@ async def init_piecework_menu():
                 logger.info("Piecework menu created successfully.")
             else:
                 logger.info("Piecework menu already exists, updating...")
-                piecework_menu.path = "https://chat.z.ai/space/d19f964c3gn0-art"
+                piecework_menu.path = "jijian"
                 piecework_menu.icon = "material-symbols:payments"
-                piecework_menu.component = ""
+                piecework_menu.component = "/oa/jijian"
                 await piecework_menu.save()
                 logger.info("Piecework menu updated.")
         else:

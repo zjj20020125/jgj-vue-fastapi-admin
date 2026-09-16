@@ -24,6 +24,7 @@ from .quotation import quotation_router
 from .production.agv_proxy import router as agv_proxy_router
 from .dashboard import router as dashboard_router
 from .process_change import process_change_router
+from .bom import router as bom_router
 
 v1_router = APIRouter()
 
@@ -49,3 +50,4 @@ v1_router.include_router(quotation_router, prefix="", dependencies=[DependAuth])
 v1_router.include_router(agv_proxy_router, prefix="")
 v1_router.include_router(dashboard_router, prefix="/dashboard", dependencies=[DependAuth])
 v1_router.include_router(process_change_router, prefix="/process-change", dependencies=[DependAuth])
+v1_router.include_router(bom_router, prefix="", dependencies=[DependAuth])

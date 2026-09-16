@@ -3,79 +3,16 @@
     <!-- 工具列表页面 -->
     <div v-if="$route.path === '/oa/tools'" class="tools-list-wrapper">
       <div class="tools-container">
-        <!-- PDF 工具类 -->
-        <h2 class="category-title">📄 PDF 工具</h2>
+        <!-- 技术工具类 -->
+        <h2 class="category-title">🔧 技术工具</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <!-- 工具卡片 1: PDF 合并/拆分 -->
-          <div class="tool-card" @click="openTool('pdf-merge-split')">
+          <!-- 工具卡片: Bom表处理 -->
+          <div class="tool-card" @click="openTool('bom-process')">
             <div class="tool-icon bg-purple-500">
               <TheIcon icon="carbon:merge" :size="48" />
             </div>
-            <h3 class="tool-title">PDF 合并/拆分</h3>
-            <p class="tool-desc">支持多文件拖拽上传，按页范围拆分或合并全部</p>
-          </div>
-
-          <!-- 工具卡片 2: PDF 压缩 -->
-          <div class="tool-card" @click="openTool('pdf-compress')">
-            <div class="tool-icon bg-indigo-500">
-              <TheIcon icon="carbon:minimize" :size="48" />
-            </div>
-            <h3 class="tool-title">PDF 压缩</h3>
-            <p class="tool-desc">智能分析文件大小，估算压缩率，推荐最佳方案</p>
-          </div>
-
-          <!-- 工具卡片 3: PDF 格式互转 -->
-          <div class="tool-card" @click="openTool('pdf-convert')">
-            <div class="tool-icon bg-blue-500">
-              <TheIcon icon="carbon:arrows-horizontal" :size="48" />
-            </div>
-            <h3 class="tool-title">PDF 格式互转</h3>
-            <p class="tool-desc">PDF 与 Word/Excel/PPT/图片相互转换</p>
-          </div>
-
-          <!-- 工具卡片 4: PDF 加密水印 -->
-          <div class="tool-card" @click="openTool('pdf-encrypt')">
-            <div class="tool-icon bg-red-500">
-              <TheIcon icon="carbon:security" :size="48" />
-            </div>
-            <h3 class="tool-title">PDF 加密水印</h3>
-            <p class="tool-desc">密码加密解密，添加自定义文字水印</p>
-          </div>
-
-          <!-- 工具卡片: PDF 文本提取 -->
-          <div class="tool-card" @click="openTool('pdf-extract-text')">
-            <div class="tool-icon bg-amber-500">
-              <TheIcon icon="carbon:document-text" :size="48" />
-            </div>
-            <h3 class="tool-title">PDF 文本提取</h3>
-            <p class="tool-desc">提取 PDF 全部文字内容，导出为 TXT</p>
-          </div>
-
-          <!-- 工具卡片: PDF 图片提取 -->
-          <div class="tool-card" @click="openTool('pdf-extract-images')">
-            <div class="tool-icon bg-lime-500">
-              <TheIcon icon="carbon:image-search" :size="48" />
-            </div>
-            <h3 class="tool-title">PDF 图片提取</h3>
-            <p class="tool-desc">提取 PDF 中所有图片，打包 ZIP 下载</p>
-          </div>
-
-          <!-- 工具卡片: PDF 页面旋转 -->
-          <div class="tool-card" @click="openTool('pdf-rotate')">
-            <div class="tool-icon bg-fuchsia-500">
-              <TheIcon icon="carbon:rotate" :size="48" />
-            </div>
-            <h3 class="tool-title">PDF 页面旋转</h3>
-            <p class="tool-desc">指定页面旋转 90/180/270 度</p>
-          </div>
-
-          <!-- 工具卡片: PDF 元数据编辑 -->
-          <div class="tool-card" @click="openTool('pdf-metadata')">
-            <div class="tool-icon bg-rose-500">
-              <TheIcon icon="carbon:document-unknown" :size="48" />
-            </div>
-            <h3 class="tool-title">PDF 元数据编辑</h3>
-            <p class="tool-desc">查看/修改标题、作者、主题等元数据</p>
+            <h3 class="tool-title">Bom表处理</h3>
+            <p class="tool-desc">一键处理Bom表</p>
           </div>
 
           <!-- 工具卡片: 图纸识别拆分 -->
@@ -85,6 +22,82 @@
             </div>
             <h3 class="tool-title">图纸识别拆分</h3>
             <p class="tool-desc">智能识别图纸边界，自动拆分多图 PDF</p>
+          </div>
+        </div>
+
+        <!-- PDF 工具类 -->
+        <h2 class="category-title">📄 PDF 工具</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- 工具卡片: PDF 合并/拆分 -->
+          <div class="tool-card" @click="openTool('pdf-merge-split')">
+            <div class="tool-icon bg-purple-500">
+              <TheIcon icon="carbon:merge" :size="48" />
+            </div>
+            <h3 class="tool-title">PDF 合并/拆分</h3>
+            <p class="tool-desc">支持多文件拖拽上传，按页范围拆分或合并全部</p>
+          </div>
+
+          <!-- 工具卡片 3: PDF 压缩 -->
+          <div class="tool-card" @click="openTool('pdf-compress')">
+            <div class="tool-icon bg-indigo-500">
+              <TheIcon icon="carbon:minimize" :size="48" />
+            </div>
+            <h3 class="tool-title">PDF 压缩</h3>
+            <p class="tool-desc">智能分析文件大小，估算压缩率，推荐最佳方案</p>
+          </div>
+
+          <!-- 工具卡片 4: PDF 格式互转 -->
+          <div class="tool-card" @click="openTool('pdf-convert')">
+            <div class="tool-icon bg-blue-500">
+              <TheIcon icon="carbon:arrows-horizontal" :size="48" />
+            </div>
+            <h3 class="tool-title">PDF 格式互转</h3>
+            <p class="tool-desc">PDF 与 Word/Excel/PPT/图片相互转换</p>
+          </div>
+
+          <!-- 工具卡片 5: PDF 加密水印 -->
+          <div class="tool-card" @click="openTool('pdf-encrypt')">
+            <div class="tool-icon bg-red-500">
+              <TheIcon icon="carbon:security" :size="48" />
+            </div>
+            <h3 class="tool-title">PDF 加密水印</h3>
+            <p class="tool-desc">密码加密解密，添加自定义文字水印</p>
+          </div>
+
+          <!-- 工具卡片 6: PDF 文本提取 -->     
+          <div class="tool-card" @click="openTool('pdf-extract-text')">
+            <div class="tool-icon bg-amber-500">
+              <TheIcon icon="carbon:document-text" :size="48" />
+            </div>
+            <h3 class="tool-title">PDF 文本提取</h3>
+            <p class="tool-desc">提取 PDF 全部文字内容，导出为 TXT</p>
+          </div>
+
+          <!-- 工具卡片 7: PDF 图片提取 -->
+          <div class="tool-card" @click="openTool('pdf-extract-images')">
+            <div class="tool-icon bg-lime-500">
+              <TheIcon icon="carbon:image-search" :size="48" />
+            </div>
+            <h3 class="tool-title">PDF 图片提取</h3>
+            <p class="tool-desc">提取 PDF 中所有图片，打包 ZIP 下载</p>
+          </div>
+
+          <!-- 工具卡片 8: PDF 页面旋转 --> 
+          <div class="tool-card" @click="openTool('pdf-rotate')">
+            <div class="tool-icon bg-fuchsia-500">
+              <TheIcon icon="carbon:rotate" :size="48" />
+            </div>
+            <h3 class="tool-title">PDF 页面旋转</h3>
+            <p class="tool-desc">指定页面旋转 90/180/270 度</p>
+          </div>
+
+          <!-- 工具卡片 9: PDF 元数据编辑 -->
+          <div class="tool-card" @click="openTool('pdf-metadata')">
+            <div class="tool-icon bg-rose-500">
+              <TheIcon icon="carbon:document-unknown" :size="48" />
+            </div>
+            <h3 class="tool-title">PDF 元数据编辑</h3>
+            <p class="tool-desc">查看/修改标题、作者、主题等元数据</p>
           </div>
         </div>
 
@@ -228,6 +241,7 @@ const router = useRouter()
 const openTool = (toolType) => {
   console.log('点击工具:', toolType)
   const toolRoutes = {
+    'bom-process': '/oa/tools/bom-process',
     'pdf-merge-split': '/oa/tools/pdf-merge-split',
     'pdf-compress': '/oa/tools/pdf-compress',
     'pdf-convert': '/oa/tools/pdf-convert',
